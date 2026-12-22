@@ -31,3 +31,6 @@ body{padding:12px 24px}
 .btn.primary,.chip.on{background:linear-gradient(135deg,var(--sun),var(--mint));color:var(--bg)}
 .panel,.side>select,.wide{box-shadow:0 8px 24px #0003}
 .panel:hover,.side>select:hover,.wide:hover,.chip:hover,.quick button:hover{border-color:var(--sun)}
+.pulse b{display:inline-block;letter-spacing:2px;align-self:center}
+body:has(.card.playing) .pulse b{animation:beat .45s ease-in-out infinite alternate}
+@keyframes beat{to{transform:scaleY(2.6);color:var(--sun)}}
