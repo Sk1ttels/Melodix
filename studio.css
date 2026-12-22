@@ -677,3 +677,116 @@ dialog form { display: flex; }
   .header { grid-template-columns: 1fr auto; }
   .topbar-pills { grid-column: 1 / -1; justify-content: flex-start; }
 }
+
+/* Studio v3: mini equalizer in topbar, subtle pulse on active play, cleaner side rail */
+.topbar-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 14px;
+  padding: 0 4px;
+}
+.topbar-eq i {
+  width: 3px;
+  height: 100%;
+  border-radius: 99px;
+  background: var(--accent);
+  transform-origin: bottom;
+  transform: scaleY(0.28);
+  transition: transform 0.2s ease;
+}
+.playing .topbar-eq i {
+  animation: v3eq 0.55s ease-in-out infinite alternate;
+}
+.topbar-eq i:nth-child(2) { animation-delay: 0.12s; }
+.topbar-eq i:nth-child(3) { animation-delay: 0.24s; }
+.topbar-eq i:nth-child(4) { animation-delay: 0.08s; }
+@keyframes v3eq { to { transform: scaleY(1); } }
+
+.topbar-pill.active-state {
+  background: color-mix(in srgb, var(--accent) 18%, var(--surface-2));
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.rail-note {
+  margin-top: 8px;
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
+  border: 1px solid var(--line);
+  color: var(--mute);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.rail-note b { color: var(--text); }
+
+/* Studio v4: promo/ad card in left rail, live beat BPM badge, subtle glass shine */
+.ad-card {
+  margin-top: 10px;
+  padding: 14px;
+  border-radius: var(--r-lg);
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--accent) 14%, var(--surface)), var(--surface-2));
+  border: 1px solid color-mix(in srgb, var(--accent) 32%, var(--line));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ad-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.ad-tag {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.ad-close {
+  border: 0;
+  background: transparent;
+  color: var(--mute);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 8px;
+}
+.ad-close:hover { color: var(--text); background: rgba(255,255,255,0.08); }
+.ad-title {
+  font-weight: 800;
+  font-size: 14px;
+  color: var(--text);
+}
+.ad-copy {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--mute);
+}
+.ad-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--line-hi);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: border-color 0.2s, transform 0.14s;
+}
+.ad-cta:hover { border-color: var(--accent); transform: translateY(-1px); }
+
+.topbar-pill.streak-pulse {
+  border-color: color-mix(in srgb, var(--mint) 50%, var(--line));
+  color: var(--mint);
+}
