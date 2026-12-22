@@ -3,7 +3,8 @@
   const el = (cls, ...kids) => { const d = mk("div", "", cls); d.append(...kids); return d; };
   document.querySelectorAll(".ad").forEach((a) => a.remove());
   q(".sound").open = false;
-  const game_ = (word) => () => [...document.querySelectorAll("nav.games button")].find((b) => b.textContent.includes(word))?.click();
+  const originals = [...document.querySelectorAll("nav.games button")].map((b) => [b.textContent, b]);
+  const game_ = (word) => () => originals.find(([name]) => name.includes(word))?.[1].click();
 
   // top bar
   const mode = mk("span", "", "chip on"), secs = mk("span", "", "chip"), combo = mk("span", "", "chip combo");
