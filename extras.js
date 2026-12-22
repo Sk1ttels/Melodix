@@ -241,3 +241,39 @@ loadNewRound = () => {
   return res;
 };
 if (location.hash.startsWith("#duel=")) joinDuel(location.hash);
+
+// Studio v8: merge curated 120+ track pack into tracksCatalog without duplicates
+(() => {
+  const extra = Array.isArray(window.MELODIX_EXTRA_TRACKS) ? window.MELODIX_EXTRA_TRACKS : [];
+  if (!extra.length) return;
+  const target = Array.isArray(window.tracksCatalog) ? window.tracksCatalog : (typeof tracksCatalog !== "undefined" ? tracksCatalog : null);
+  if (!Array.isArray(target)) return;
+  const seen = new Set(target.map((t) => `${(t.artist || "").toLowerCase()}::${(t.title || "").toLowerCase()}`));
+  let added = 0;
+  for (const tr of extra) {
+    const key = `${(tr.artist || "").toLowerCase()}::${(tr.title || "").toLowerCase()}`;
+    if (!seen.has(key)) {
+      seen.add(key);
+      target.push(tr);
+      added++;
+    }
+  }
+  if (typeof baseCatalog !== "undefined" && Array.isArray(baseCatalog)) {
+    const bSeen = new Set(baseCatalog.map((t) => `${(t.artist || "").toLowerCase()}::${(t.title || "").toLowerCase()}`));
+    for (const tr of extra) {
+      const key = `${(tr.artist || "").toLowerCase()}::${(tr.title || "").toLowerCase()}`;
+      if (!bSeen.has(key)) {
+        bSeen.add(key);
+        baseCatalog.push(tr);
+      }
+    }
+  }
+  const railNote = document.querySelector(".rail-note");
+  if (railNote && added > 0 && !document.getElementById("mx-catalog-count")) {
+    const info = document.createElement("div");
+    info.id = "mx-catalog-count";
+    info.style.cssText = "margin-top:8px;font-size:11px;font-weight:700;color:var(--mint);";
+    info.textContent = `🎵 Каталог: ${target.length} треків (+${added} нових)`;
+    railNote.append(info);
+  }
+})();
