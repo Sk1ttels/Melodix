@@ -1127,3 +1127,30 @@ dialog form { display: flex; }
   font-weight: 800;
   color: var(--mint);
 }
+
+/* Studio v13: green highlight when artist matches but song title does not */
+.attempt-item.artist-hit {
+  position: relative;
+  border-color: var(--mint) !important;
+  color: var(--mint) !important;
+  background: color-mix(in srgb, var(--mint) 14%, var(--surface-2)) !important;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--mint) 35%, transparent), 0 0 22px -8px var(--mint);
+  padding-right: 112px;
+}
+.attempt-item.artist-hit::after {
+  content: attr(data-artist-badge);
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--mint);
+  color: #07100a;
+}
+.autocomplete-item.artist-hint {
+  border-left: 3px solid var(--mint);
+  background: color-mix(in srgb, var(--mint) 10%, transparent);
+}
