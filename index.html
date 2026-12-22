@@ -1,131 +1,373 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="uk">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Melodix — Музичний квіз</title>
-  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;600;700&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="studio.css" />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Music Guess — Endless & Country Filter</title>
+  <style>
+    :root {
+      --bg: #e9edf3;
+      --card: #f5f7fa;
+      --accent: #2f5bff;
+      --text: #1b2230;
+      --muted: #647084;
+      --border: #d5dce6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 16px;
+      max-width: 1160px;
+      margin: 20px auto;
+      padding: 0 16px;
+    }
+    .panel, .main {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    button, select, input {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 14px;
+      background: #fff;
+      color: var(--text);
+    }
+    button { cursor: pointer; font-weight: 600; }
+    button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #ffe8e8; color: #8a1c1c; border: 1px solid #f5bcbc;
+      border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 700;
+    }
+    .chip button {
+      all: unset; cursor: pointer; font-weight: 900; padding: 0 2px;
+    }
+    .history {
+      margin-top: 14px; display: flex; flex-direction: column; gap: 8px;
+      max-height: 360px; overflow: auto;
+    }
+    .hist-item {
+      background: #fff; border: 1px solid var(--border); border-radius: 10px;
+      padding: 8px 10px; font-size: 13px;
+    }
+    .notice {
+      background: #fff6e5; border: 1px solid #f0cf8e; color: #6e4b00;
+      padding: 10px 12px; border-radius: 10px; margin-top: 12px; display: none;
+    }
+    .cover {
+      width: 140px; height: 140px; border-radius: 12px; object-fit: cover;
+      background: #dfe5ee; display: block; margin: 12px 0;
+    }
+    .muted { color: var(--muted); font-size: 13px; }
+  </style>
 </head>
 <body>
-  <div class="app">
-    <header class="header">
-      <div class="logo">MELO<span>DIX</span></div>
-      <div class="header-right">
-        <div class="lang-switch" role="group" aria-label="Interface language">
-          <button class="ui-lang-btn active" data-lang="uk">UK</button>
-          <button class="ui-lang-btn" data-lang="en">EN</button>
-        </div>
-        <button class="stats" id="stats-btn" title="Статистика">
-          <span>🔥 <b id="streak">0</b></span>
-          <span>🏆 <b id="score">0</b></span>
-        </button>
-      </div>
-    </header>
-
-    <section class="play-types">
-      <button class="type-btn active" data-type="daily" id="type-daily">📅 Daily</button>
-      <button class="type-btn" data-type="endless" id="type-endless">♾️ Endless</button>
-    </section>
-
-    <section class="modes" id="modes">
-      <button class="mode-btn active" data-mode="world">🌍 World Mix</button>
-      <button class="mode-btn" data-mode="global">🔥 Global</button>
-      <button class="mode-btn" data-mode="ua">🇺🇦 Україна</button>
-      <button class="mode-btn" data-mode="asia">🇰🇷 K-Pop / J-Pop</button>
-      <button class="mode-btn" data-mode="latin">🇪🇸 Latin</button>
-      <button class="mode-btn" data-mode="guess_lang">🗣️ Вгадай мову</button>
-    </section>
-
-    <main class="card">
-      <div class="round-info">
-        <span id="current-mode-label">World Mix</span>
-        <span id="attempt-label">Спроба 1 / 6</span>
+  <div class="layout">
+    <aside class="panel">
+      <div class="row" style="margin-bottom:10px;">
+        <button id="modeDaily" type="button">Daily</button>
+        <button id="modeEndless" type="button" class="active">Endless</button>
       </div>
 
-      <div id="hints-bar" class="hints-bar"></div>
-
-      <div class="timeline-wrapper">
-        <div class="timeline">
-          <div class="timeline-allowed" id="timeline-allowed"></div>
-          <div class="timeline-progress" id="timeline-progress"></div>
-        </div>
-        <div class="timeline-marks">
-          <span>0.5s</span>
-          <span>1s</span>
-          <span>2s</span>
-          <span>4s</span>
-          <span>8s</span>
-          <span>15s</span>
-        </div>
+      <div class="row" style="margin-bottom:12px;">
+        <select id="packSelect">
+          <option value="">All packs</option>
+          <option value="world-mix">World Mix</option>
+          <option value="games">Ігри</option>
+        </select>
+        <button id="resetPlayed" type="button">Скинути історію</button>
       </div>
 
-      <div class="player-controls">
-        <div class="vinyl" id="vinyl">
-          <div class="art" id="art"></div>
-          <button id="play-btn" class="play-btn" disabled aria-label="Play">▶</button>
-        </div>
-        <div id="status-text" class="status-text">Завантаження треку...</div>
+      <hr style="border:none;border-top:1px solid var(--border);margin:12px 0;">
+
+      <strong>Блокування країн</strong>
+      <div class="muted">Заблоковані треки не потрапляють у чергу.</div>
+      <div class="row" style="margin-top:8px;">
+        <select id="countrySelect">
+          <option value="RU">RU (Росія)</option>
+          <option value="BY">BY (Білорусь)</option>
+          <option value="US">US</option>
+          <option value="GB">GB</option>
+          <option value="DE">DE</option>
+          <option value="FR">FR</option>
+          <option value="JP">JP</option>
+          <option value="UA">UA</option>
+        </select>
+        <button id="addCountryBtn" type="button">Заблокувати</button>
+      </div>
+      <div id="blockedChips" class="chips"></div>
+
+      <div id="emptyNotice" class="notice">
+        Усі треки цього паку відфільтровано — зніміть частину блокувань або скиньте історію.
       </div>
 
-      <div id="attempts-list" class="attempts-list"></div>
+      <div style="margin-top:16px;">
+        <strong>Історія раундів</strong>
+        <div id="historyList" class="history"></div>
+      </div>
+    </aside>
 
-      <div id="search-area" class="search-area">
-        <div class="input-wrapper">
-          <input
-            type="text"
-            id="guess-input"
-            placeholder="Введи назву треку або виконавця..."
-            autocomplete="off"
-          />
-          <div id="autocomplete" class="autocomplete"></div>
-        </div>
-        <div class="action-buttons">
-          <button id="skip-btn" class="btn secondary">Пропустити (+час)</button>
-          <button id="submit-btn" class="btn primary" disabled>Відповісти</button>
-        </div>
+    <main class="main">
+      <div class="row">
+        <button id="play05" type="button">0.5s</button>
+        <button id="play15" type="button">1.5s</button>
+        <button id="play25" type="button">2.5s</button>
+        <button id="revealBtn" type="button">Показати відповідь</button>
+        <button id="nextBtn" type="button" class="active">Наступний трек</button>
       </div>
 
-      <div id="lang-area" class="lang-area hidden">
-        <p id="lang-prompt" class="lang-prompt">Якою мовою або з якої країни цей трек?</p>
-        <div id="lang-options" class="lang-options"></div>
-        <button id="lang-skip-btn" class="btn secondary full-width">Ще секунда (+час)</button>
-      </div>
+      <img id="coverImg" class="cover" alt="Cover" />
+      <div id="trackInfo" class="muted">Натисніть «Наступний трек» або слухайте уривок.</div>
+      <div id="poolStats" class="muted" style="margin-top:6px;"></div>
 
-      <div id="result-area" class="result-area hidden">
-        <img id="result-cover" src="" alt="Cover" class="result-cover" />
-        <div id="result-badge" class="result-badge"></div>
-        <h2 id="result-title"></h2>
-        <p id="result-artist"></p>
-        <p id="result-meta" class="result-meta"></p>
-        <div class="external-links">
-          <a id="yt-link" href="#" target="_blank" rel="noopener noreferrer" class="ext-link">YouTube</a>
-          <a id="spotify-link" href="#" target="_blank" rel="noopener noreferrer" class="ext-link">Spotify</a>
-        </div>
-        <div class="action-buttons">
-          <button id="share-btn" class="btn secondary">Поділитися</button>
-          <button id="next-btn" class="btn primary">Наступний трек →</button>
-        </div>
+      <div class="row" style="margin-top:14px;">
+        <input id="guessInput" type="text" placeholder="Введіть назву або виконавця..." style="flex:1;" />
+        <button id="checkBtn" type="button">Перевірити</button>
       </div>
+      <div id="feedback" style="margin-top:10px;font-weight:600;"></div>
+
+      <audio id="audio" preload="none"></audio>
     </main>
   </div>
 
-  <dialog id="stats-dlg">
-    <h2 id="st-title"></h2>
-    <p id="st-sum"></p>
-    <div id="st-dist"></div>
-    <form method="dialog"><button class="btn primary">OK</button></form>
-  </dialog>
+  <script>
+    const BLOCK_KEY = "music_game_blocked_countries_v1";
+    const PLAYED_KEY = "music_game_played_ids_v1";
 
-  <audio id="audio" preload="auto"></audio>
-  <script src="app.js"></script>
-  <script src="extras.js"></script>
-  <script src="theme.js"></script>
-  <script src="party.js"></script>
-  <script src="fx.js"></script>
-  <script src="super.js"></script>
-  <script src="ux.js"></script>
-  <script src="simple.js"></script>
-  <script src="topbar.js"></script>
+    let allTracks = [];
+    let queue = [];
+    let currentTrack = null;
+    let mode = "endless";
+    let stopTimer = null;
+
+    const audio = document.getElementById("audio");
+
+    function getBlockedSet() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(BLOCK_KEY) || '["RU"]');
+        return new Set(arr.map(x => String(x).toUpperCase().trim()).filter(Boolean));
+      } catch {
+        return new Set(["RU"]);
+      }
+    }
+
+    function saveBlockedSet(set) {
+      localStorage.setItem(BLOCK_KEY, JSON.stringify([...set]));
+      renderBlockedChips();
+      rebuildQueue(true);
+    }
+
+    function getPlayedSet() {
+      try {
+        return new Set(JSON.parse(localStorage.getItem(PLAYED_KEY) || "[]"));
+      } catch {
+        return new Set();
+      }
+    }
+
+    function savePlayedSet(set) {
+      localStorage.setItem(PLAYED_KEY, JSON.stringify([...set]));
+    }
+
+    function isTrackAllowed(track, blocked = getBlockedSet()) {
+      const country = String(track.country || "").toUpperCase();
+      const lang = String(track.lang || "").toLowerCase();
+      const region = String(track.region || "").toLowerCase();
+
+      if (country && blocked.has(country)) return false;
+      if (blocked.has("RU") && (lang === "ru" || region === "ru")) return false;
+      return true;
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function getDailySeedIndex(length) {
+      const dayKey = new Date().toISOString().slice(0, 10);
+      let hash = 0;
+      for (let i = 0; i < dayKey.length; i++) {
+        hash = (hash * 31 + dayKey.charCodeAt(i)) >>> 0;
+      }
+      return length ? hash % length : 0;
+    }
+
+    function rebuildQueue(keepCurrentIfAllowed = false) {
+      const pack = document.getElementById("packSelect").value;
+      const blocked = getBlockedSet();
+      const played = getPlayedSet();
+      const notice = document.getElementById("emptyNotice");
+
+      const basePool = allTracks.filter(t => (!pack || t.pack === pack) && isTrackAllowed(t, blocked));
+      let pool = mode === "endless" ? basePool.filter(t => !played.has(t.id)) : basePool;
+
+      // Якщо в Endless пройшли всі треки — автоматичний цикл по новому колу
+      if (mode === "endless" && basePool.length > 0 && pool.length === 0) {
+        played.clear();
+        savePlayedSet(played);
+        pool = basePool;
+      }
+
+      document.getElementById("poolStats").textContent =
+        `Доступно треків: ${basePool.length} (всього в базі: ${allTracks.length})`;
+
+      if (basePool.length === 0) {
+        notice.style.display = "block";
+        queue = [];
+        currentTrack = null;
+        document.getElementById("trackInfo").textContent = "Немає доступних треків.";
+        return;
+      }
+
+      notice.style.display = "none";
+
+      if (mode === "daily") {
+        const idx = getDailySeedIndex(basePool.length);
+        queue = [basePool[idx]];
+        loadTrack(queue[0]);
+      } else {
+        queue = shuffle(pool);
+        if (!keepCurrentIfAllowed || !currentTrack || !isTrackAllowed(currentTrack, blocked)) {
+          nextTrack();
+        }
+      }
+    }
+
+    function loadTrack(track) {
+      currentTrack = track;
+      document.getElementById("coverImg").src = track.coverUrl || "";
+      document.getElementById("trackInfo").textContent = "Уривок готовий — натисніть 0.5s / 1.5s / 2.5s.";
+      document.getElementById("feedback").textContent = "";
+      document.getElementById("guessInput").value = "";
+      audio.src = track.previewUrl;
+    }
+
+    function nextTrack() {
+      const blocked = getBlockedSet();
+      while (queue.length > 0) {
+        const candidate = queue.shift();
+        if (isTrackAllowed(candidate, blocked)) {
+          const played = getPlayedSet();
+          played.add(candidate.id);
+          savePlayedSet(played);
+          loadTrack(candidate);
+          return;
+        }
+      }
+      rebuildQueue(false);
+    }
+
+    function playSnippet(seconds) {
+      if (!currentTrack) return;
+      clearTimeout(stopTimer);
+      const start = Number(currentTrack.snippetStartSec || 0);
+      audio.currentTime = start;
+      audio.play().catch(() => {});
+      stopTimer = setTimeout(() => audio.pause(), seconds * 1000);
+    }
+
+    function addHistory(text) {
+      const list = document.getElementById("historyList");
+      const el = document.createElement("div");
+      el.className = "hist-item";
+      el.textContent = text;
+      list.prepend(el);
+    }
+
+    function renderBlockedChips() {
+      const blocked = getBlockedSet();
+      const wrap = document.getElementById("blockedChips");
+      wrap.innerHTML = "";
+      [...blocked].sort().forEach(code => {
+        const chip = document.createElement("span");
+        chip.className = "chip";
+        chip.innerHTML = `${code} <button type="button" title="Зняти">×</button>`;
+        chip.querySelector("button").onclick = () => {
+          const next = getBlockedSet();
+          next.delete(code);
+          saveBlockedSet(next);
+        };
+        wrap.appendChild(chip);
+      });
+    }
+
+    document.getElementById("addCountryBtn").onclick = () => {
+      const code = document.getElementById("countrySelect").value;
+      const next = getBlockedSet();
+      next.add(code);
+      saveBlockedSet(next);
+    };
+
+    document.getElementById("modeDaily").onclick = () => {
+      mode = "daily";
+      document.getElementById("modeDaily").classList.add("active");
+      document.getElementById("modeEndless").classList.remove("active");
+      rebuildQueue(false);
+    };
+
+    document.getElementById("modeEndless").onclick = () => {
+      mode = "endless";
+      document.getElementById("modeEndless").classList.add("active");
+      document.getElementById("modeDaily").classList.remove("active");
+      rebuildQueue(false);
+    };
+
+    document.getElementById("packSelect").onchange = () => rebuildQueue(false);
+    document.getElementById("resetPlayed").onclick = () => {
+      localStorage.removeItem(PLAYED_KEY);
+      rebuildQueue(false);
+    };
+
+    document.getElementById("play05").onclick = () => playSnippet(0.5);
+    document.getElementById("play15").onclick = () => playSnippet(1.5);
+    document.getElementById("play25").onclick = () => playSnippet(2.5);
+    document.getElementById("nextBtn").onclick = nextTrack;
+
+    document.getElementById("revealBtn").onclick = () => {
+      if (!currentTrack) return;
+      document.getElementById("trackInfo").textContent =
+        `${currentTrack.artist} — ${currentTrack.title} [${currentTrack.country || "?"}]`;
+    };
+
+    document.getElementById("checkBtn").onclick = () => {
+      if (!currentTrack) return;
+      const q = document.getElementById("guessInput").value.trim().toLowerCase();
+      if (!q) return;
+      const target = `${currentTrack.artist} ${currentTrack.title}`.toLowerCase();
+      const ok = target.includes(q);
+      const fb = document.getElementById("feedback");
+      if (ok) {
+        fb.textContent = `Вірно! ${currentTrack.artist} — ${currentTrack.title}`;
+        addHistory(`✓ ${currentTrack.artist} — ${currentTrack.title}`);
+      } else {
+        fb.textContent = "Не вгадали — спробуйте довший уривок або «Показати відповідь».";
+        addHistory(`✕ Спроба: "${q}"`);
+      }
+    };
+
+    (async function init() {
+      renderBlockedChips();
+      const res = await fetch("./tracks.json");
+      allTracks = await res.json();
+      rebuildQueue(false);
+    })();
+  </script>
 </body>
 </html>

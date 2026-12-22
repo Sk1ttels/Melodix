@@ -1,0 +1,50 @@
+[
+  {
+    "id": "ua-001",
+    "title": "1991",
+    "artist": "Kalush",
+    "country": "UA",
+    "lang": "uk",
+    "region": "ua",
+    "pack": "world-mix",
+    "previewUrl": "https://cdn.example.com/previews/ua-001.mp3",
+    "snippetStartSec": 18,
+    "coverUrl": "https://cdn.example.com/covers/ua-001.jpg"
+  },
+  {
+    "id": "gb-001",
+    "title": "Midnight City",
+    "artist": "M83",
+    "country": "FR",
+    "lang": "en",
+    "region": "eu",
+    "pack": "world-mix",
+    "previewUrl": "https://cdn.example.com/previews/gb-001.mp3",
+    "snippetStartSec": 45,
+    "coverUrl": "https://cdn.example.com/covers/gb-001.jpg"
+  },
+  {
+    "id": "jp-001",
+    "title": "Neon Drive",
+    "artist": "Kaito",
+    "country": "JP",
+    "lang": "ja",
+    "region": "jp",
+    "pack": "games",
+    "previewUrl": "https://cdn.example.com/previews/jp-001.mp3",
+    "snippetStartSec": 12,
+    "coverUrl": "https://cdn.example.com/covers/jp-001.jpg"
+  },
+  {
+    "id": "ru-001",
+    "title": "Test Blocked Track",
+    "artist": "Example",
+    "country": "RU",
+    "lang": "ru",
+    "region": "ru",
+    "pack": "world-mix",
+    "previewUrl": "https://cdn.example.com/previews/ru-001.mp3",
+    "snippetStartSec": 10,
+    "coverUrl": "https://cdn.example.com/covers/ru-001.jpg"
+  }
+]
