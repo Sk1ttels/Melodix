@@ -5,11 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Melodix — Музичний квіз</title>
   <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;600;700&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css" />
-  <link rel="stylesheet" href="theme.css" />
-  <link rel="stylesheet" href="super.css" />
-  <link rel="stylesheet" href="ux.css" />
-  <link rel="stylesheet" href="simple.css" />
+  <link rel="stylesheet" href="redesign.css" />
 </head>
 <body>
   <div class="app">
@@ -65,7 +61,10 @@
       </div>
 
       <div class="player-controls">
-        <div class="vinyl" id="vinyl"><div class="art" id="art"></div><button id="play-btn" class="play-btn" disabled aria-label="Play">▶</button></div>
+        <div class="vinyl" id="vinyl">
+          <div class="art" id="art"></div>
+          <button id="play-btn" class="play-btn" disabled aria-label="Play">▶</button>
+        </div>
         <div id="status-text" class="status-text">Завантаження треку...</div>
       </div>
 
@@ -111,10 +110,15 @@
     </main>
   </div>
 
-  <dialog id="stats-dlg"><h2 id="st-title"></h2><p id="st-sum"></p><div id="st-dist"></div><form method="dialog"><button class="btn primary">OK</button></form></dialog>
+  <dialog id="stats-dlg">
+    <h2 id="st-title"></h2>
+    <p id="st-sum"></p>
+    <div id="st-dist"></div>
+    <form method="dialog"><button class="btn primary">OK</button></form>
+  </dialog>
+
   <audio id="audio" preload="auto"></audio>
   <script src="app.js"></script>
-  <script src="songs.js"></script>
   <script src="extras.js"></script>
   <script src="theme.js"></script>
   <script src="party.js"></script>
