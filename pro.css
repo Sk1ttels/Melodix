@@ -26,3 +26,8 @@ body{padding:12px 24px}
 .card>.slots{grid-template-columns:1fr 1fr;align-self:end;margin-top:120px}
 .vinyl{width:200px}}
 .header-right>button,.header-right .stats{font-size:12px;padding:6px 9px;min-height:30px}.header-right{gap:4px}.logo{font-size:22px}.chips{gap:4px}.chip{padding:4px 8px;font-size:11px}
+@media(min-width:900px){.app>.card{min-height:0;align-self:start}.side .promo{margin-top:0}.card>.slots{margin-top:12px}.vinyl{width:250px}.player-controls::after{left:calc(50% + 100px);height:110px}}
+.card{background:linear-gradient(160deg,color-mix(in srgb,var(--sun) 9%,transparent),color-mix(in srgb,var(--card) 82%,transparent) 45%);box-shadow:0 30px 80px #0007,inset 0 1px 0 #ffffff14}
+.btn.primary,.chip.on{background:linear-gradient(135deg,var(--sun),var(--mint));color:var(--bg)}
+.panel,.side>select,.wide{box-shadow:0 8px 24px #0003}
+.panel:hover,.side>select:hover,.wide:hover,.chip:hover,.quick button:hover{border-color:var(--sun)}
