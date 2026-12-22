@@ -1,7 +1,7 @@
 (() => {
   // sound settings are tucked into one expandable block
   const controls = document.querySelector(".player-controls");
-  const sound = Object.assign(document.createElement("details"), { className: "sound" });
+  const sound = Object.assign(document.createElement("details"), { className: "sound", open: true });
   sound.append(mk("summary", "⚙️ Звук"));
   sound.append(...[...controls.children].filter((el) => el.matches('.mode-btn, input[type="range"]')));
   controls.append(sound);
