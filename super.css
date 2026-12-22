@@ -1,0 +1,22 @@
+#backdrop{position:fixed;inset:-80px;z-index:-1;background:center/cover;filter:blur(70px) saturate(1.8);opacity:0;transition:opacity .8s;pointer-events:none}
+#backdrop.on{opacity:.35}[data-skin=ice] #backdrop.on{opacity:.2}
+body{isolation:isolate}
+.card,.lang-switch,.play-types,.stats,.games,.genres,dialog{background:color-mix(in srgb,var(--card) 72%,transparent);backdrop-filter:blur(22px)}
+.card{border-color:color-mix(in srgb,var(--text) 14%,transparent);border-radius:32px}
+.games,.genres{border-radius:22px;padding:8px}
+.games{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;overflow:visible}
+.games .mode-btn{border-radius:14px;padding:12px 4px;white-space:normal}
+.mode-btn,.btn,.lang-btn,.type-btn{transition:transform .12s,background-color .2s,border-color .2s}
+.mode-btn:hover,.btn:hover:not(:disabled),.lang-btn:hover:not(:disabled){transform:translateY(-2px)}
+.vinyl{width:min(270px,72vw)}
+.player-controls{position:relative}
+.player-controls::after{content:"";position:absolute;top:2px;left:calc(50% + min(100px,27vw));width:7px;height:110px;border-radius:6px;background:linear-gradient(var(--text),var(--mute));transform-origin:top;transform:rotate(-8deg);transition:transform .5s}
+.playing .player-controls::after{transform:rotate(24deg)}
+.play-btn{box-shadow:0 0 0 8px #0006}
+.result-cover{width:200px;height:200px;box-shadow:0 20px 60px -10px var(--sun)}
+@media(min-width:960px){
+.app{max-width:1000px;display:grid;grid-template-columns:340px 1fr;grid-template-rows:auto auto auto auto 1fr;column-gap:24px;align-content:start}
+.header{grid-column:1/-1}
+.app>.play-types,.app>.modes{grid-column:1;align-self:start}
+.genres{display:grid;grid-template-columns:1fr 1fr;overflow:visible}
+.card{grid-column:2;grid-row:2/span 4}}
