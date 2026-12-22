@@ -118,6 +118,290 @@
 
   <dialog id="stats-dlg"><h2 id="st-title"></h2><p id="st-sum"></p><div id="st-dist"></div><form method="dialog"><button class="btn primary">OK</button></form></dialog>
   <audio id="audio" preload="auto"></audio>
+
+  <script src="app.js"></script>
+  <script src="songs.js"></script>
+  <script src="extras.js"></script>
+  <script src="theme.js"></script>
+  <script src="party.js"></script>
+  <script src="fx.js"></script>
+  <script src="super.js"></script>
+  <script src="ux.js"></script>
+  <script src="simple.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <script src="config.js"></script>
+  <script src="auth.js"></script>
+  <script src="pro.js"></script>
+  <script src="i18n.js"></script>
+  <script src="bigcat.js"></script>
+
+  <!-- Адон: Реєстрація/Вхід (заміна заглушки config.js) + Фільтр країн (RU за замовчуванням) -->
+  <script src="melodix-addon.js"></script>
+
+  <script>(function(s){s.dataset.zone='12549942',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
+</body>
+</html><!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Melodix — Музичний квіз</title>
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;600;700&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="theme.css" />
+  <link rel="stylesheet" href="super.css" />
+  <link rel="stylesheet" href="ux.css" />
+  <link rel="stylesheet" href="simple.css" />
+  <link rel="stylesheet" href="pro.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="logo">MELO<span>DIX</span></div>
+      <div class="header-right">
+        <div class="lang-switch" role="group" aria-label="Interface language">
+          <button class="ui-lang-btn active" data-lang="uk">UK</button>
+          <button class="ui-lang-btn" data-lang="en">EN</button>
+        </div>
+        <button class="stats" id="stats-btn" title="Статистика">
+          <span>🔥 <b id="streak">0</b></span>
+          <span>🏆 <b id="score">0</b></span>
+        </button>
+      </div>
+    </header>
+
+    <aside class="ad" id="ad-top">Місце для реклами</aside>
+
+    <section class="play-types">
+      <button class="type-btn active" data-type="daily" id="type-daily">📅 Daily</button>
+      <button class="type-btn" data-type="endless" id="type-endless">♾️ Endless</button>
+    </section>
+
+    <section class="modes" id="modes">
+      <button class="mode-btn active" data-mode="world">🌍 World Mix</button>
+      <button class="mode-btn" data-mode="global">🔥 Global</button>
+      <button class="mode-btn" data-mode="ua">🇺🇦 Україна</button>
+      <button class="mode-btn" data-mode="asia">🇰🇷 K-Pop / J-Pop</button>
+      <button class="mode-btn" data-mode="latin">🇪🇸 Latin</button>
+      <button class="mode-btn" data-mode="guess_lang">🗣️ Вгадай мову</button>
+    </section>
+
+    <main class="card">
+      <div class="round-info">
+        <span id="current-mode-label">World Mix</span>
+        <span id="attempt-label">Спроба 1 / 6</span>
+      </div>
+
+      <div id="hints-bar" class="hints-bar"></div>
+
+      <div class="timeline-wrapper">
+        <div class="timeline">
+          <div class="timeline-allowed" id="timeline-allowed"></div>
+          <div class="timeline-progress" id="timeline-progress"></div>
+        </div>
+        <div class="timeline-marks">
+          <span>0.5s</span>
+          <span>1s</span>
+          <span>2s</span>
+          <span>4s</span>
+          <span>8s</span>
+          <span>15s</span>
+        </div>
+      </div>
+
+      <div class="player-controls">
+        <div class="vinyl" id="vinyl"><div class="art" id="art"></div><button id="play-btn" class="play-btn" disabled aria-label="Play">▶</button></div>
+        <div id="status-text" class="status-text">Завантаження треку...</div>
+      </div>
+
+      <div id="attempts-list" class="attempts-list"></div>
+
+      <div id="search-area" class="search-area">
+        <div class="input-wrapper">
+          <input
+            type="text"
+            id="guess-input"
+            placeholder="Введи назву треку або виконавця..."
+            autocomplete="off"
+          />
+          <div id="autocomplete" class="autocomplete"></div>
+        </div>
+        <div class="action-buttons">
+          <button id="skip-btn" class="btn secondary">Пропустити (+час)</button>
+          <button id="submit-btn" class="btn primary" disabled>Відповісти</button>
+        </div>
+      </div>
+
+      <div id="lang-area" class="lang-area hidden">
+        <p id="lang-prompt" class="lang-prompt">Якою мовою або з якої країни цей трек?</p>
+        <div id="lang-options" class="lang-options"></div>
+        <button id="lang-skip-btn" class="btn secondary full-width">Ще секунда (+час)</button>
+      </div>
+
+      <div id="result-area" class="result-area hidden">
+        <img id="result-cover" src="" alt="Cover" class="result-cover" />
+        <div id="result-badge" class="result-badge"></div>
+        <h2 id="result-title"></h2>
+        <p id="result-artist"></p>
+        <p id="result-meta" class="result-meta"></p>
+        <div class="external-links">
+          <a id="yt-link" href="#" target="_blank" rel="noopener noreferrer" class="ext-link">YouTube</a>
+          <a id="spotify-link" href="#" target="_blank" rel="noopener noreferrer" class="ext-link">Spotify</a>
+        </div>
+        <div class="action-buttons">
+          <button id="share-btn" class="btn secondary">Поділитися</button>
+          <button id="next-btn" class="btn primary">Наступний трек →</button>
+        </div>
+      </div>
+    </main>
+
+    <aside class="ad ad-bottom" id="ad-bottom">Місце для реклами</aside>
+  </div>
+
+  <dialog id="stats-dlg"><h2 id="st-title"></h2><p id="st-sum"></p><div id="st-dist"></div><form method="dialog"><button class="btn primary">OK</button></form></dialog>
+  <audio id="audio" preload="auto"></audio>
+
+  <script src="app.js"></script>
+  <script src="songs.js"></script>
+  <script src="extras.js"></script>
+  <script src="theme.js"></script>
+  <script src="party.js"></script>
+  <script src="fx.js"></script>
+  <script src="super.js"></script>
+  <script src="ux.js"></script>
+  <script src="simple.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <script src="config.js"></script>
+  <script src="auth.js"></script>
+  <script src="pro.js"></script>
+  <script src="i18n.js"></script>
+  <script src="bigcat.js"></script>
+
+  <!-- Адон: Реєстрація/Вхід (заміна заглушки config.js) + Фільтр країн (RU за замовчуванням) -->
+  <script src="melodix-addon.js"></script>
+
+  <script>(function(s){s.dataset.zone='12549942',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
+</body>
+</html><!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Melodix — Музичний квіз</title>
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;600;700&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="theme.css" />
+  <link rel="stylesheet" href="super.css" />
+  <link rel="stylesheet" href="ux.css" />
+  <link rel="stylesheet" href="simple.css" />
+  <link rel="stylesheet" href="pro.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="logo">MELO<span>DIX</span></div>
+      <div class="header-right">
+        <div class="lang-switch" role="group" aria-label="Interface language">
+          <button class="ui-lang-btn active" data-lang="uk">UK</button>
+          <button class="ui-lang-btn" data-lang="en">EN</button>
+        </div>
+        <button class="stats" id="stats-btn" title="Статистика">
+          <span>🔥 <b id="streak">0</b></span>
+          <span>🏆 <b id="score">0</b></span>
+        </button>
+      </div>
+    </header>
+
+    <aside class="ad" id="ad-top">Місце для реклами</aside>
+
+    <section class="play-types">
+      <button class="type-btn active" data-type="daily" id="type-daily">📅 Daily</button>
+      <button class="type-btn" data-type="endless" id="type-endless">♾️ Endless</button>
+    </section>
+
+    <section class="modes" id="modes">
+      <button class="mode-btn active" data-mode="world">🌍 World Mix</button>
+      <button class="mode-btn" data-mode="global">🔥 Global</button>
+      <button class="mode-btn" data-mode="ua">🇺🇦 Україна</button>
+      <button class="mode-btn" data-mode="asia">🇰🇷 K-Pop / J-Pop</button>
+      <button class="mode-btn" data-mode="latin">🇪🇸 Latin</button>
+      <button class="mode-btn" data-mode="guess_lang">🗣️ Вгадай мову</button>
+    </section>
+
+    <main class="card">
+      <div class="round-info">
+        <span id="current-mode-label">World Mix</span>
+        <span id="attempt-label">Спроба 1 / 6</span>
+      </div>
+
+      <div id="hints-bar" class="hints-bar"></div>
+
+      <div class="timeline-wrapper">
+        <div class="timeline">
+          <div class="timeline-allowed" id="timeline-allowed"></div>
+          <div class="timeline-progress" id="timeline-progress"></div>
+        </div>
+        <div class="timeline-marks">
+          <span>0.5s</span>
+          <span>1s</span>
+          <span>2s</span>
+          <span>4s</span>
+          <span>8s</span>
+          <span>15s</span>
+        </div>
+      </div>
+
+      <div class="player-controls">
+        <div class="vinyl" id="vinyl"><div class="art" id="art"></div><button id="play-btn" class="play-btn" disabled aria-label="Play">▶</button></div>
+        <div id="status-text" class="status-text">Завантаження треку...</div>
+      </div>
+
+      <div id="attempts-list" class="attempts-list"></div>
+
+      <div id="search-area" class="search-area">
+        <div class="input-wrapper">
+          <input
+            type="text"
+            id="guess-input"
+            placeholder="Введи назву треку або виконавця..."
+            autocomplete="off"
+          />
+          <div id="autocomplete" class="autocomplete"></div>
+        </div>
+        <div class="action-buttons">
+          <button id="skip-btn" class="btn secondary">Пропустити (+час)</button>
+          <button id="submit-btn" class="btn primary" disabled>Відповісти</button>
+        </div>
+      </div>
+
+      <div id="lang-area" class="lang-area hidden">
+        <p id="lang-prompt" class="lang-prompt">Якою мовою або з якої країни цей трек?</p>
+        <div id="lang-options" class="lang-options"></div>
+        <button id="lang-skip-btn" class="btn secondary full-width">Ще секунда (+час)</button>
+      </div>
+
+      <div id="result-area" class="result-area hidden">
+        <img id="result-cover" src="" alt="Cover" class="result-cover" />
+        <div id="result-badge" class="result-badge"></div>
+        <h2 id="result-title"></h2>
+        <p id="result-artist"></p>
+        <p id="result-meta" class="result-meta"></p>
+        <div class="external-links">
+          <a id="yt-link" href="#" target="_blank" rel="noopener noreferrer" class="ext-link">YouTube</a>
+          <a id="spotify-link" href="#" target="_blank" rel="noopener noreferrer" class="ext-link">Spotify</a>
+        </div>
+        <div class="action-buttons">
+          <button id="share-btn" class="btn secondary">Поділитися</button>
+          <button id="next-btn" class="btn primary">Наступний трек →</button>
+        </div>
+      </div>
+    </main>
+
+    <aside class="ad ad-bottom" id="ad-bottom">Місце для реклами</aside>
+  </div>
+
+  <dialog id="stats-dlg"><h2 id="st-title"></h2><p id="st-sum"></p><div id="st-dist"></div><form method="dialog"><button class="btn primary">OK</button></form></dialog>
+  <audio id="audio" preload="auto"></audio>
   <script src="app.js"></script>
   <script src="songs.js"></script>
   <script src="extras.js"></script>
