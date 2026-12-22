@@ -739,3 +739,44 @@ dialog form { display: flex; }
   }
   .slots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* High-contrast autocomplete & reliable widescreen layout */
+.autocomplete {
+  background: #0e0e18 !important;
+  border: 1px solid var(--line-strong) !important;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85) !important;
+  z-index: 50 !important;
+}
+:root[data-skin="tape"] .autocomplete { background: #241612 !important; }
+:root[data-skin="ice"] .autocomplete { background: #ffffff !important; }
+
+.autocomplete-item {
+  color: var(--text) !important;
+  font-weight: 600 !important;
+  padding: 14px 16px !important;
+}
+.autocomplete-item:hover,
+.autocomplete-item.picked {
+  background: var(--sun) !important;
+  color: var(--sun-ink) !important;
+}
+
+@media (min-width: 920px) {
+  .app {
+    max-width: 100% !important;
+    display: grid !important;
+    grid-template-columns: 360px minmax(0, 1fr) !important;
+    grid-template-rows: auto auto auto 1fr !important;
+    column-gap: 20px !important;
+    align-items: start !important;
+  }
+  .header { grid-column: 1 / -1 !important; }
+  .app > .play-types { grid-column: 1 !important; grid-row: 2 !important; }
+  .app > .picker { grid-column: 1 !important; grid-row: 3 !important; grid-template-columns: 1fr !important; }
+  .app > .card {
+    grid-column: 2 !important;
+    grid-row: 2 / span 3 !important;
+    min-height: calc(100vh - 135px) !important;
+    padding: 28px 32px !important;
+  }
+}
