@@ -3,7 +3,7 @@
   const btn = document.createElement("button");
   btn.className = "stats";
   const apply = (i) => { root.dataset.skin = skins[i]; btn.textContent = names[i]; localStorage.setItem("mx_skin", i); };
-  let skin = Number(localStorage.getItem("mx_skin")) || 0;
+  let skin = Number(localStorage.getItem("mx_skin") ?? 1);
   btn.onclick = () => apply((skin = (skin + 1) % 3));
   document.querySelector(".header-right").prepend(btn);
   apply(skin);

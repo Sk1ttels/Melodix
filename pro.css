@@ -1,0 +1,28 @@
+#modes,nav.games{display:none!important}
+.side{display:flex;flex-direction:column;gap:10px}
+.side>select,.wide{width:100%;min-height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font-weight:700;padding:0 10px}
+.side .play-types{margin:0;border-radius:14px}
+.panel{background:color-mix(in srgb,var(--card) 75%,transparent);border:1px solid var(--line);border-radius:16px;padding:10px;font-size:12px}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
+.quick button,.chip{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:99px;padding:5px 10px;font-size:12px;font-weight:700;min-height:30px}
+.panel progress{width:100%;height:6px;accent-color:var(--mint)}.catalog{color:var(--mint)}
+.pulse{display:flex;justify-content:space-between}.pulse b{color:var(--mint)}
+.promo{position:relative;border-color:var(--sun)}.promo em{background:var(--sun);color:var(--bg);border-radius:99px;padding:2px 8px;font-weight:800;font-style:normal}.promo h3{font-size:13px;margin:8px 0 4px}.promo p{margin-bottom:8px}
+.x{position:absolute;right:8px;top:4px;background:none;border:0;color:var(--mute);font-size:18px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;align-items:center;flex:1}
+.chip.on,.chip.combo{border-color:var(--sun)}
+.badge{border:1px solid var(--sun);color:var(--sun);border-radius:99px;padding:2px 10px;font-size:11px;font-weight:800}
+.card>button{width:100%;border-radius:12px}
+@media(min-width:900px){
+body{padding:12px 24px}
+.app,.app:has(*){max-width:1240px;display:grid;grid-template-columns:200px 1fr;grid-template-rows:auto 1fr;gap:12px;align-content:start}
+.header{grid-column:1/-1;margin:0;flex-wrap:nowrap;background:color-mix(in srgb,var(--card) 70%,transparent);border-radius:18px;padding:8px 12px}
+.header-right{width:auto;flex-wrap:nowrap!important}
+.side{grid-column:1;grid-row:2}.side .promo{margin-top:auto}
+.app>.card{grid-column:2;grid-row:2;display:grid;grid-template-columns:1fr 1fr;column-gap:24px;align-content:start;min-height:720px;padding:18px}
+.card>.round-info,.card>.hints-bar,.card>.timeline-wrapper{grid-column:1/-1}
+.card>.player-controls{grid-column:1;grid-row:4/span 6;align-self:center}
+.card>:is(button,.status-text,.slots,.search-area,.lang-area,.result-area){grid-column:2}
+.card>.slots{grid-template-columns:1fr 1fr;align-self:end;margin-top:120px}
+.vinyl{width:200px}}
+.header-right>button,.header-right .stats{font-size:12px;padding:6px 9px;min-height:30px}.header-right{gap:4px}.logo{font-size:22px}.chips{gap:4px}.chip{padding:4px 8px;font-size:11px}

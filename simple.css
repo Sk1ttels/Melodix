@@ -34,3 +34,4 @@
 .ad{display:grid;place-items:center;min-height:100px;margin:12px 0;border:2px dashed var(--line);border-radius:18px;color:var(--mute);font-size:13px}
 .app>.ad-bottom{order:10}
 @media(max-width:500px){#modes .mode-btn,nav.games .mode-btn{font-size:13px}}
+.header-right{flex-wrap:wrap!important}
