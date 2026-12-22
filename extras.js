@@ -130,7 +130,7 @@ function applyPlaylist() {
   applyUILanguage();
 }
 const prevPool = getPoolByMode;
-getPoolByMode = (mode) => mode === "guess_lang" ? (baseCatalog || tracksCatalog).filter((t) => t.language) : prevPool(mode);
+getPoolByMode = (mode) => mode === "guess_lang" ? [...(baseCatalog || tracksCatalog), ...FALLBACK_TRACKS].filter((t) => LANGUAGES_LIST.includes(t.language)) : prevPool(mode);
 function playlistMenu() {
   open("Свій плейлист");
   const field = Object.assign(mk("input", "", "field"), { placeholder: "Виконавці через кому" });

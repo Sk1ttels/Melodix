@@ -313,6 +313,7 @@ function renderHints() {
 let roundToken = 0;
 async function loadNewRound() {
   const token = ++roundToken;
+  langOptions.innerHTML = "";
   stopAudio();
   currentTrack = null;
   audio.removeAttribute("src");
@@ -510,6 +511,7 @@ skipBtn.addEventListener("click", () => {
 
 function renderLanguageOptions() {
   langOptions.innerHTML = "";
+  if (!LANGUAGES_LIST.includes(currentTrack?.language)) return loadNewRound();
   LANGUAGES_LIST.forEach((lang) => {
     const btn = document.createElement("button");
     btn.className = "lang-btn";
@@ -524,7 +526,8 @@ function renderLanguageOptions() {
         addAttemptBadge(`❌ ${t().wrong} ${lang}`, "wrong");
         btn.disabled = true;
         btn.style.opacity = "0.4";
-        nextAttemptOrLose();
+        if ([...langOptions.children].every((b) => b.disabled)) finishRound(false);
+        else nextAttemptOrLose();
       }
     });
     langOptions.appendChild(btn);
