@@ -472,14 +472,30 @@ button:disabled { opacity: 0.42; cursor: not-allowed; }
   position: absolute;
   left: 0;
   right: 0;
-  top: calc(100% + 6px);
-  z-index: 60;
-  background: var(--solid);
-  border: 1px solid var(--line-hi);
-  border-radius: var(--r-md);
-  max-height: 260px;
+  bottom: calc(100% + 8px);
+  top: auto;
+  z-index: 90;
+  background: color-mix(in srgb, var(--solid) 96%, #000);
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line-hi));
+  border-radius: var(--r-lg);
+  max-height: min(340px, 46vh);
   overflow: auto;
-  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.78);
+  box-shadow: 0 -18px 50px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255,255,255,0.04);
+  backdrop-filter: blur(18px);
+}
+.autocomplete::before {
+  content: "Варіанти • ↑↓ та Enter";
+  display: block;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 7px 14px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+  background: var(--accent);
 }
 .autocomplete.show { display: block; }
 .autocomplete-item {
@@ -789,4 +805,29 @@ dialog form { display: flex; }
 .topbar-pill.streak-pulse {
   border-color: color-mix(in srgb, var(--mint) 50%, var(--line));
   color: var(--mint);
+}
+
+/* Studio v5: sharper autocomplete item readability & subtle match highlight */
+.autocomplete-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  transition: background 0.12s ease, transform 0.12s ease;
+}
+.autocomplete-item::after {
+  content: "↵";
+  font-size: 12px;
+  opacity: 0.45;
+  flex-shrink: 0;
+}
+.autocomplete-item:hover, .autocomplete-item.picked {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.autocomplete-item:hover::after, .autocomplete-item.picked::after {
+  opacity: 1;
 }
