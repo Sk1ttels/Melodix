@@ -16,7 +16,15 @@
     { key: "it", label: "🇮🇹 Італія", match: ["італійська", "italy", "it", "🇮🇹"] },
     { key: "br", label: "🇧🇷 Бразилія", match: ["португальська", "brazil", "br", "🇧🇷"] },
     { key: "pl", label: "🇵🇱 Польща", match: ["польська", "poland", "pl", "🇵🇱"] },
-    { key: "tr", label: "🇹🇷 Туреччина", match: ["турецька", "turkey", "tr", "🇹🇷"] }
+    { key: "tr", label: "🇹🇷 Туреччина", match: ["турецька", "turkey", "tr", "🇹🇷"] },
+    { key: "se", label: "🇸🇪 Швеція", match: ["швеція", "sweden", "se", "🇸🇪"] },
+    { key: "nl", label: "🇳🇱 Нідерланди", match: ["нідерланди", "netherlands", "nl", "🇳🇱"] },
+    { key: "be", label: "🇧🇪 Бельгія", match: ["бельгія", "belgium", "be", "🇧🇪"] },
+    { key: "fi", label: "🇫🇮 Фінляндія", match: ["фінляндія", "finland", "fi", "🇫🇮"] },
+    { key: "mx", label: "🇲🇽 Мексика", match: ["мексика", "mexico", "mx", "🇲🇽"] },
+    { key: "ar", label: "🇦🇷 Аргентина", match: ["аргентина", "argentina", "ar", "🇦🇷"] },
+    { key: "co", label: "🇨🇴 Колумбія", match: ["колумбія", "colombia", "co", "🇨🇴"] },
+    { key: "kz", label: "🇰🇿 Казахстан", match: ["казахстан", "kazakhstan", "kz", "🇰🇿"] }
   ];
 
   function loadBlocked() {
