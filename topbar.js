@@ -217,3 +217,58 @@
     railNote.after(pulse);
   }
 })();
+
+// Studio v7: populate .rail-note with quick actions & progress meter instead of empty stretched box
+(() => {
+  const note = document.querySelector(".rail-note");
+  if (!note || note.dataset.v7Ready) return;
+  note.dataset.v7Ready = "1";
+
+  const grid = document.createElement("div");
+  grid.className = "rail-quick-grid";
+
+  const actions = [
+    ["⚡ Бліц", () => typeof play === "function" && play("blitz")],
+    ["📆 Рік", () => typeof play === "function" && play("year")],
+    ["⚔️ Дуель", () => typeof duelMenu === "function" && duelMenu()],
+    ["🏅 Значки", () => typeof showBadges === "function" && showBadges()]
+  ];
+  actions.forEach(([label, fn]) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "rail-mini-btn";
+    b.textContent = label;
+    b.onclick = fn;
+    grid.append(b);
+  });
+
+  const meters = document.createElement("div");
+  meters.className = "rail-meters";
+
+  const row = document.createElement("div");
+  row.className = "rail-meter-row";
+  const lbl = document.createElement("span");
+  lbl.textContent = "Прогрес раунду";
+  const val = document.createElement("span");
+  val.id = "mx-rail-attempt";
+  val.textContent = "1 / 6";
+  row.append(lbl, val);
+
+  const bar = document.createElement("div");
+  bar.className = "rail-meter-bar";
+  const fill = document.createElement("i");
+  fill.id = "mx-rail-fill";
+  bar.append(fill);
+
+  meters.append(row, bar);
+  note.append(grid, meters);
+
+  setInterval(() => {
+    const txt = document.getElementById("attempt-label")?.textContent || "";
+    const m = txt.match(/(\d+)\s*\/\s*(\d+)/);
+    const cur = m ? Number(m[1]) : 1;
+    const max = m ? Number(m[2]) : 6;
+    val.textContent = `${cur} / ${max}`;
+    fill.style.width = `${Math.min(100, Math.max(12, (cur / max) * 100))}%`;
+  }, 350);
+})();

@@ -1,447 +1,131 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="uk">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Melodix</title>
-  <style>
-    :root {
-      --bg: #d9dfe8;
-      --panel: #eef2f6;
-      --card: #f7f9fb;
-      --border: #cfd7e3;
-      --text: #1f2937;
-      --muted: #5f6c7b;
-      --blue: #2f5bff;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-    }
-    .app {
-      display: grid;
-      grid-template-columns: 340px 1fr;
-      gap: 14px;
-      min-height: 100vh;
-      padding: 14px;
-    }
-    .left {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .box {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 12px;
-    }
-    .mode-switch {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      background: var(--card);
-      padding: 6px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-    }
-    .mode-btn {
-      border: 0;
-      border-radius: 10px;
-      padding: 10px;
-      font-weight: 700;
-      cursor: pointer;
-      background: transparent;
-      color: var(--text);
-    }
-    .mode-btn.active {
-      background: var(--blue);
-      color: #fff;
-    }
-    .select-row, .filter-row {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-    select, input, button {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 10px;
-      font-size: 14px;
-      background: #fff;
-      color: var(--text);
-    }
-    select { width: 100%; }
-    button { cursor: pointer; font-weight: 600; }
-    .tip {
-      background: #e5ebf3;
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 13px;
-      color: var(--muted);
-    }
-    .left-fill {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      min-height: 360px;
-    }
-    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-    .chip {
-      background: #ffe7e7;
-      color: #8f1d1d;
-      border: 1px solid #f2b8b8;
-      border-radius: 999px;
-      padding: 3px 9px;
-      font-size: 12px;
-      font-weight: 700;
-    }
-    .stage-pulse {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 13px;
-    }
-    .ad-slot {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-    }
-    .ad-badge {
-      display: inline-block;
-      background: var(--blue);
-      color: #fff;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 6px;
-      margin-bottom: 6px;
-    }
-    .right {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-    .snippet-bar {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-    .pill {
-      background: #e6ecf5;
-      border-radius: 10px;
-      padding: 6px 12px;
-      font-weight: 700;
-      font-size: 13px;
-    }
-    .player-stage {
-      flex: 1;
-      display: grid;
-      place-items: center;
-      background: #eef2f7;
-      border-radius: 16px;
-      padding: 24px;
-      min-height: 360px;
-    }
-    .disc {
-      width: 240px;
-      height: 240px;
-      border-radius: 50%;
-      background: #111622;
-      border: 10px solid #dfe6f0;
-      overflow: hidden;
-      display: grid;
-      place-items: center;
-    }
-    .disc img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: none;
-    }
-    .history {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      max-height: 240px;
-      overflow: auto;
-    }
-    .hist {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 7px 10px;
-      font-size: 13px;
-    }
-  </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Melodix — Музичний квіз</title>
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;600;700&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="studio.css" />
 </head>
 <body>
   <div class="app">
-    <aside class="left">
-      <div class="mode-switch">
-        <button id="btnDailly" class="mode-btn" type="button">Dailly</button>
-        <button id="btnEndless" class="mode-btn active" type="button">Endless</button>
+    <header class="header">
+      <div class="logo">MELO<span>DIX</span></div>
+      <div class="header-right">
+        <div class="lang-switch" role="group" aria-label="Interface language">
+          <button class="ui-lang-btn active" data-lang="uk">UK</button>
+          <button class="ui-lang-btn" data-lang="en">EN</button>
+        </div>
+        <button class="stats" id="stats-btn" title="Статистика">
+          <span>🔥 <b id="streak">0</b></span>
+          <span>🏆 <b id="score">0</b></span>
+        </button>
+      </div>
+    </header>
+
+    <section class="play-types">
+      <button class="type-btn active" data-type="daily" id="type-daily">📅 Daily</button>
+      <button class="type-btn" data-type="endless" id="type-endless">♾️ Endless</button>
+    </section>
+
+    <section class="modes" id="modes">
+      <button class="mode-btn active" data-mode="world">🌍 World Mix</button>
+      <button class="mode-btn" data-mode="global">🔥 Global</button>
+      <button class="mode-btn" data-mode="ua">🇺🇦 Україна</button>
+      <button class="mode-btn" data-mode="asia">🇰🇷 K-Pop / J-Pop</button>
+      <button class="mode-btn" data-mode="latin">🇪🇸 Latin</button>
+      <button class="mode-btn" data-mode="guess_lang">🗣️ Вгадай мову</button>
+    </section>
+
+    <main class="card">
+      <div class="round-info">
+        <span id="current-mode-label">World Mix</span>
+        <span id="attempt-label">Спроба 1 / 6</span>
       </div>
 
-      <div class="box">
-        <select id="mixSelect">
-          <option value="world-mix">World Mix</option>
-          <option value="games">Ігри</option>
-        </select>
-      </div>
+      <div id="hints-bar" class="hints-bar"></div>
 
-      <div class="box">
-        <div class="select-row">
-          <span>Ігри</span>
-          <button id="nextBtn" type="button" style="margin-left:auto;">Наступний</button>
+      <div class="timeline-wrapper">
+        <div class="timeline">
+          <div class="timeline-allowed" id="timeline-allowed"></div>
+          <div class="timeline-progress" id="timeline-progress"></div>
+        </div>
+        <div class="timeline-marks">
+          <span>0.5s</span>
+          <span>1s</span>
+          <span>2s</span>
+          <span>4s</span>
+          <span>8s</span>
+          <span>15s</span>
         </div>
       </div>
 
-      <div class="box left-fill">
-        <div class="tip">Порада: спочатку слухай 0.5s–2s, а підказки бери лише коли впевнений у вайбі.</div>
-
-        <div class="filter-row">
-          <select id="countrySelect">
-            <option value="RU">Блокувати RU</option>
-            <option value="BY">Блокувати BY</option>
-            <option value="US">Блокувати US</option>
-            <option value="GB">Блокувати GB</option>
-            <option value="JP">Блокувати JP</option>
-          </select>
-          <button id="addBlockBtn" type="button">+</button>
+      <div class="player-controls">
+        <div class="vinyl" id="vinyl">
+          <div class="art" id="art"></div>
+          <button id="play-btn" class="play-btn" disabled aria-label="Play">▶</button>
         </div>
-        <div id="blockedChips" class="chips"></div>
-        <div id="stats" style="font-size:12px;color:var(--muted);"></div>
-
-        <div id="history" class="history"></div>
+        <div id="status-text" class="status-text">Завантаження треку...</div>
       </div>
 
-      <div class="box stage-pulse">
-        <span><strong>Stage Pulse:</strong> синхронізація з плеєром</span>
-        <span id="pulseState">•••••</span>
-      </div>
+      <div id="attempts-list" class="attempts-list"></div>
 
-      <div class="ad-slot">
-        <div class="ad-badge">AD SLOT</div>
-        <div style="font-weight:700;font-size:14px;">Місце для партнера / спонсора</div>
-        <div style="font-size:12px;color:var(--muted);">Банер у лівій колонці (310px)</div>
-      </div>
-    </aside>
-
-    <main class="right">
-      <div class="snippet-bar">
-        <span class="pill" id="mixBadge">World Mix</span>
-        <button data-sec="0.5" type="button">0.5s</button>
-        <button data-sec="1.5" type="button">1.5s</button>
-        <button data-sec="2.5" type="button">2.5s</button>
-        <button id="revealBtn" type="button">Відповідь</button>
-      </div>
-
-      <div class="player-stage">
-        <div class="disc">
-          <img id="coverImg" alt="cover" />
+      <div id="search-area" class="search-area">
+        <div class="input-wrapper">
+          <input
+            type="text"
+            id="guess-input"
+            placeholder="Введи назву треку або виконавця..."
+            autocomplete="off"
+          />
+          <div id="autocomplete" class="autocomplete"></div>
+        </div>
+        <div class="action-buttons">
+          <button id="skip-btn" class="btn secondary">Пропустити (+час)</button>
+          <button id="submit-btn" class="btn primary" disabled>Відповісти</button>
         </div>
       </div>
 
-      <div class="select-row">
-        <input id="guessInput" type="text" placeholder="Введіть назву або виконавця..." style="flex:1;" />
-        <button id="checkBtn" type="button">Перевірити</button>
+      <div id="lang-area" class="lang-area hidden">
+        <p id="lang-prompt" class="lang-prompt">Якою мовою або з якої країни цей трек?</p>
+        <div id="lang-options" class="lang-options"></div>
+        <button id="lang-skip-btn" class="btn secondary full-width">Ще секунда (+час)</button>
       </div>
-      <div id="statusText" style="font-size:14px;color:var(--muted);"></div>
 
-      <audio id="audio" preload="none"></audio>
+      <div id="result-area" class="result-area hidden">
+        <img id="result-cover" src="" alt="Cover" class="result-cover" />
+        <div id="result-badge" class="result-badge"></div>
+        <h2 id="result-title"></h2>
+        <p id="result-artist"></p>
+        <p id="result-meta" class="result-meta"></p>
+        <div class="external-links">
+          <a id="yt-link" href="#" target="_blank" rel="noopener noreferrer" class="ext-link">YouTube</a>
+          <a id="spotify-link" href="#" target="_blank" rel="noopener noreferrer" class="ext-link">Spotify</a>
+        </div>
+        <div class="action-buttons">
+          <button id="share-btn" class="btn secondary">Поділитися</button>
+          <button id="next-btn" class="btn primary">Наступний трек →</button>
+        </div>
+      </div>
     </main>
   </div>
 
-  <script>
-    const BLOCK_KEY = "melodix_blocked_countries_v1";
-    const PLAYED_KEY = "melodix_played_v1";
+  <dialog id="stats-dlg">
+    <h2 id="st-title"></h2>
+    <p id="st-sum"></p>
+    <div id="st-dist"></div>
+    <form method="dialog"><button class="btn primary">OK</button></form>
+  </dialog>
 
-    let tracks = [];
-    let current = null;
-    let mode = "endless";
-    let timer = null;
-    const audio = document.getElementById("audio");
-
-    function getBlocked() {
-      try {
-        return new Set(JSON.parse(localStorage.getItem(BLOCK_KEY) || '["RU"]').map(c => c.toUpperCase()));
-      } catch {
-        return new Set(["RU"]);
-      }
-    }
-
-    function saveBlocked(set) {
-      localStorage.setItem(BLOCK_KEY, JSON.stringify([...set]));
-      renderChips();
-      pickTrack(true);
-    }
-
-    function getPlayed() {
-      try {
-        return new Set(JSON.parse(localStorage.getItem(PLAYED_KEY) || "[]"));
-      } catch {
-        return new Set();
-      }
-    }
-
-    function savePlayed(set) {
-      localStorage.setItem(PLAYED_KEY, JSON.stringify([...set]));
-    }
-
-    function allowed(track, blocked = getBlocked()) {
-      const country = (track.country || "").toUpperCase();
-      const lang = (track.lang || "").toLowerCase();
-      if (country && blocked.has(country)) return false;
-      if (blocked.has("RU") && lang === "ru") return false;
-      return true;
-    }
-
-    function renderChips() {
-      const wrap = document.getElementById("blockedChips");
-      wrap.innerHTML = "";
-      [...getBlocked()].sort().forEach(code => {
-        const el = document.createElement("span");
-        el.className = "chip";
-        el.textContent = `${code} ×`;
-        el.onclick = () => {
-          const next = getBlocked();
-          next.delete(code);
-          saveBlocked(next);
-        };
-        wrap.appendChild(el);
-      });
-    }
-
-    function addHist(text) {
-      const box = document.getElementById("history");
-      const el = document.createElement("div");
-      el.className = "hist";
-      el.textContent = text;
-      box.prepend(el);
-    }
-
-    function pickTrack(keepIfValid = false) {
-      const mix = document.getElementById("mixSelect").value;
-      document.getElementById("mixBadge").textContent = mix === "games" ? "Ігри" : "World Mix";
-      const blocked = getBlocked();
-
-      if (keepIfValid && current && allowed(current, blocked)) return;
-
-      let pool = tracks.filter(t => t.pack === mix && allowed(t, blocked));
-      const played = getPlayed();
-
-      if (mode === "endless") {
-        const unseen = pool.filter(t => !played.has(t.id));
-        if (unseen.length === 0 && pool.length > 0) {
-          played.clear();
-          savePlayed(played);
-        } else if (unseen.length > 0) {
-          pool = unseen;
-        }
-      }
-
-      document.getElementById("stats").textContent = `Доступно в паку: ${pool.length}`;
-
-      if (!pool.length) {
-        current = null;
-        document.getElementById("coverImg").style.display = "none";
-        document.getElementById("statusText").textContent = "Усі треки відфільтровано — зніміть блокування.";
-        return;
-      }
-
-      current = pool[Math.floor(Math.random() * pool.length)];
-      played.add(current.id);
-      savePlayed(played);
-
-      const img = document.getElementById("coverImg");
-      if (current.coverUrl) {
-        img.src = current.coverUrl;
-        img.style.display = "block";
-        img.onerror = () => { img.style.display = "none"; };
-      } else {
-        img.style.display = "none";
-      }
-
-      audio.src = current.previewUrl || "";
-      document.getElementById("statusText").textContent = "Трек готовий.";
-      document.getElementById("guessInput").value = "";
-    }
-
-    document.querySelectorAll("[data-sec]").forEach(btn => {
-      btn.onclick = () => {
-        if (!current || !audio.src) return;
-        clearTimeout(timer);
-        const sec = Number(btn.dataset.sec);
-        audio.currentTime = Number(current.snippetStartSec || 0);
-        audio.play().catch(() => {});
-        document.getElementById("pulseState").textContent = `${sec}s`;
-        timer = setTimeout(() => {
-          audio.pause();
-          document.getElementById("pulseState").textContent = "•••••";
-        }, sec * 1000);
-      };
-    });
-
-    document.getElementById("addBlockBtn").onclick = () => {
-      const next = getBlocked();
-      next.add(document.getElementById("countrySelect").value);
-      saveBlocked(next);
-    };
-
-    document.getElementById("btnDailly").onclick = () => {
-      mode = "daily";
-      document.getElementById("btnDailly").classList.add("active");
-      document.getElementById("btnEndless").classList.remove("active");
-      pickTrack(false);
-    };
-
-    document.getElementById("btnEndless").onclick = () => {
-      mode = "endless";
-      document.getElementById("btnEndless").classList.add("active");
-      document.getElementById("btnDailly").classList.remove("active");
-      pickTrack(false);
-    };
-
-    document.getElementById("mixSelect").onchange = () => pickTrack(false);
-    document.getElementById("nextBtn").onclick = () => pickTrack(false);
-
-    document.getElementById("revealBtn").onclick = () => {
-      if (!current) return;
-      document.getElementById("statusText").textContent =
-        `${current.artist} — ${current.title} (${current.country || "?"})`;
-    };
-
-    document.getElementById("checkBtn").onclick = () => {
-      if (!current) return;
-      const q = document.getElementById("guessInput").value.trim().toLowerCase();
-      if (!q) return;
-      const target = `${current.artist} ${current.title}`.toLowerCase();
-      if (target.includes(q)) {
-        document.getElementById("statusText").textContent = `Вірно: ${current.artist} — ${current.title}`;
-        addHist(`✓ ${current.artist} — ${current.title}`);
-      } else {
-        document.getElementById("statusText").textContent = "Не вгадали.";
-        addHist(`✕ ${q}`);
-      }
-    };
-
-    (async () => {
-      renderChips();
-      const res = await fetch("./tracks.json");
-      tracks = await res.json();
-      pickTrack(false);
-    })();
-  </script>
+  <audio id="audio" preload="auto"></audio>
+  <script src="app.js"></script>
+  <script src="extras.js"></script>
+  <script src="theme.js"></script>
+  <script src="party.js"></script>
+  <script src="fx.js"></script>
+  <script src="super.js"></script>
+  <script src="ux.js"></script>
+  <script src="simple.js"></script>
+  <script src="topbar.js"></script>
 </body>
 </html>

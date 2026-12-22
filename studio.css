@@ -934,3 +934,96 @@ dialog form { display: flex; }
 .rail-pulse-bars i:nth-child(3) { animation-delay: 0.2s; }
 .rail-pulse-bars i:nth-child(4) { animation-delay: 0.3s; }
 .rail-pulse-bars i:nth-child(5) { animation-delay: 0.15s; }
+
+/* Studio v7: fix left-rail height stretching, fill rail with live stats/quick-modes & compact ad slot */
+.app {
+  grid-template-rows: auto auto auto auto 1fr;
+}
+.picker {
+  grid-row: 3;
+  align-self: start;
+}
+.rail-note {
+  grid-column: 1;
+  grid-row: 4;
+  align-self: start;
+  margin-top: 0;
+  height: auto;
+  max-height: none;
+}
+.rail-pulse {
+  grid-column: 1;
+  grid-row: 5;
+  align-self: start;
+  margin-top: 0;
+}
+.ad-card {
+  grid-column: 1;
+  grid-row: 6;
+  align-self: start;
+  margin-top: 0;
+  overflow: hidden;
+}
+.card {
+  grid-row: 2 / span 5;
+}
+
+.rail-quick-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+.rail-mini-btn {
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--text);
+  border-radius: 12px;
+  padding: 9px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+  transition: border-color 0.15s, transform 0.12s;
+}
+.rail-mini-btn:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.rail-meters {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.rail-meter-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--mute);
+}
+.rail-meter-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.16);
+  overflow: hidden;
+}
+.rail-meter-bar > i {
+  display: block;
+  height: 100%;
+  width: 20%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--mint), var(--accent));
+  transition: width 0.35s ease;
+}
+
+@media (max-width: 1040px) {
+  .app { grid-template-rows: auto; }
+  .picker, .rail-note, .rail-pulse, .ad-card, .card {
+    grid-column: 1;
+    grid-row: auto;
+  }
+}
