@@ -148,132 +148,21 @@ function playlistMenu() {
   }), mk("button", "Повернути стандартні треки", "btn secondary full-width", () => { store("playlist", []); location.reload(); }), status);
 }
 
-// Toolbar
+// Toolbar and paid hint
 const bar = mk("nav", "", "modes");
 [["⚡ Бліц", () => play("blitz")], ["📆 Рік", () => play("year")], ["⚔️ Дуель", duelMenu], ["🎧 Плейлист", playlistMenu], ["🏅 Досягнення", showBadges]].forEach(([name, fn]) => bar.append(mk("button", name, "mode-btn", fn)));
 document.querySelector(".card").before(bar);
-
-// Multi-tier Hints System (up to 4 hints per round in normal mode, up to 2 in guess_lang)
-const hintWrap = mk("div", "", "hint-panel");
-const hintOut = mk("div", "", "hint-list");
-let hintStep = 0;
-
-function getHintsForTrack(tr) {
-  if (!tr) return [];
+const hintOut = mk("p", "", "status-text");
+const hintBtn = mk("button", "💡 Підказка (−100)", "mode-btn", () => {
+  if (!currentTrack || roundFinished || score < 100) return (hintOut.textContent = "Потрібно 100 очок і активний раунд");
   if (currentMode === "guess_lang") {
-    return [
-      { cost: 50, label: "Прибрати 2 мови" },
-      { cost: 80, label: "Прибрати ще 1 мову" }
-    ];
-  }
-  const title = (tr.title || "").trim();
-  const artist = (tr.artist || "").trim();
-  const hints = [
-    { cost: 50, label: "Рік і жанр", text: `📅 ${tr.year || "—"} • ${tr.genre || "Pop"}` },
-    { cost: 75, label: "Країна / мова", text: `${tr.flag || "🌍"} ${tr.language || tr.country || "—"}` },
-    { cost: 100, label: "Перша літера назви", text: `🔤 Назва: «${title[0] || "?"}...» (${title.length} симв.)` },
-    { cost: 125, label: "Перша літера виконавця", text: `🎤 Виконавець: «${artist[0] || "?"}...»` }
-  ];
-  return hints;
-}
-
-const hintBtn = mk("button", "💡 Підказка", "mode-btn");
-const hintMsg = mk("p", "", "status-text");
-
-function updateHintBtn() {
-  const hints = getHintsForTrack(currentTrack);
-  if (!currentTrack || roundFinished) {
-    hintBtn.textContent = "💡 Підказки";
-    hintBtn.disabled = true;
-    return;
-  }
-  if (hintStep >= hints.length) {
-    hintBtn.textContent = "✅ Усі підказки відкрито";
-    hintBtn.disabled = true;
-    return;
-  }
-  const next = hints[hintStep];
-  hintBtn.textContent = `💡 ${next.label} (−${next.cost}) [${hintStep + 1}/${hints.length}]`;
-  hintBtn.disabled = false;
-}
-
-hintBtn.onclick = () => {
-  if (!currentTrack || roundFinished) return;
-  const hints = getHintsForTrack(currentTrack);
-  if (hintStep >= hints.length) return;
-  const h = hints[hintStep];
-  if (score < h.cost) {
-    hintMsg.textContent = `Потрібно ${h.cost} очок для цієї підказки`;
-    return;
-  }
-
-  score -= h.cost;
-  localStorage.setItem("melodix_score", score);
-  updateStatsUI();
-  hintMsg.textContent = "";
-
-  if (currentMode === "guess_lang") {
-    const removeCount = hintStep === 0 ? 2 : 1;
     const wrong = [...langOptions.children].filter((b, i) => LANGUAGES_LIST[i] !== currentTrack.language && !b.disabled);
-    shuffle(wrong).slice(0, removeCount).forEach((b) => {
-      b.disabled = true;
-      b.style.opacity = "0.35";
-    });
-    hintOut.append(mk("span", "✂️ Прибрано зайві варіанти", "hint-chip"));
-  } else {
-    hintOut.append(mk("span", h.text, "hint-chip"));
-  }
-
-  hintStep++;
-  updateHintBtn();
-};
-
-hintWrap.append(hintBtn, hintMsg, hintOut);
-$("attempts-list").before(hintWrap);
-
+    shuffle(wrong).slice(0, 2).forEach((b) => (b.disabled = true));
+  } else hintOut.textContent = `Назва починається на «${currentTrack.title[0]}»`;
+  score -= 100; localStorage.setItem("melodix_score", score); updateStatsUI();
+  hintBtn.disabled = true;
+});
+$("attempts-list").before(hintBtn, hintOut);
 const prevLoad = loadNewRound;
-loadNewRound = () => {
-  hintStep = 0;
-  hintOut.replaceChildren();
-  hintMsg.textContent = "";
-  const res = prevLoad();
-  setTimeout(updateHintBtn, 150);
-  return res;
-};
+loadNewRound = () => { hintBtn.disabled = false; hintOut.textContent = ""; return prevLoad(); };
 if (location.hash.startsWith("#duel=")) joinDuel(location.hash);
-
-// Studio v8: merge curated 120+ track pack into tracksCatalog without duplicates
-(() => {
-  const extra = Array.isArray(window.MELODIX_EXTRA_TRACKS) ? window.MELODIX_EXTRA_TRACKS : [];
-  if (!extra.length) return;
-  const target = Array.isArray(window.tracksCatalog) ? window.tracksCatalog : (typeof tracksCatalog !== "undefined" ? tracksCatalog : null);
-  if (!Array.isArray(target)) return;
-  const seen = new Set(target.map((t) => `${(t.artist || "").toLowerCase()}::${(t.title || "").toLowerCase()}`));
-  let added = 0;
-  for (const tr of extra) {
-    const key = `${(tr.artist || "").toLowerCase()}::${(tr.title || "").toLowerCase()}`;
-    if (!seen.has(key)) {
-      seen.add(key);
-      target.push(tr);
-      added++;
-    }
-  }
-  if (typeof baseCatalog !== "undefined" && Array.isArray(baseCatalog)) {
-    const bSeen = new Set(baseCatalog.map((t) => `${(t.artist || "").toLowerCase()}::${(t.title || "").toLowerCase()}`));
-    for (const tr of extra) {
-      const key = `${(tr.artist || "").toLowerCase()}::${(tr.title || "").toLowerCase()}`;
-      if (!bSeen.has(key)) {
-        bSeen.add(key);
-        baseCatalog.push(tr);
-      }
-    }
-  }
-  const railNote = document.querySelector(".rail-note");
-  if (railNote && added > 0 && !document.getElementById("mx-catalog-count")) {
-    const info = document.createElement("div");
-    info.id = "mx-catalog-count";
-    info.style.cssText = "margin-top:8px;font-size:11px;font-weight:700;color:var(--mint);";
-    info.textContent = `🎵 Каталог: ${target.length} треків (+${added} нових)`;
-    railNote.append(info);
-  }
-})();
