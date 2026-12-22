@@ -831,3 +831,106 @@ dialog form { display: flex; }
 .autocomplete-item:hover::after, .autocomplete-item.picked::after {
   opacity: 1;
 }
+
+/* Studio v6: living stage header, animated aurora glow, segment pills & pulse cue */
+.card {
+  position: relative;
+  overflow: hidden;
+}
+.card::before {
+  content: "";
+  position: absolute;
+  inset: -40% -20%;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(40% 35% at 22% 28%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 70%),
+    radial-gradient(38% 35% at 82% 72%, color-mix(in srgb, var(--mint) 15%, transparent), transparent 70%);
+  animation: v6aurora 11s ease-in-out infinite alternate;
+}
+.card > * { position: relative; z-index: 1; }
+@keyframes v6aurora {
+  0%   { transform: translate3d(-2%, -2%, 0) scale(1); }
+  100% { transform: translate3d(3%, 2%, 0) scale(1.06); }
+}
+
+.round-info {
+  padding: 10px 14px;
+  border-radius: var(--r-md);
+  background: color-mix(in srgb, var(--surface-2) 72%, transparent);
+  border: 1px solid var(--line);
+}
+.round-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.round-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  background: color-mix(in srgb, var(--accent) 16%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  color: var(--accent);
+}
+.round-badge.live::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--mint);
+  box-shadow: 0 0 8px var(--mint);
+  animation: v6dot 1.4s ease-in-out infinite;
+}
+@keyframes v6dot {
+  0%, 100% { opacity: 0.45; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1.2); }
+}
+
+.timeline-marks span.now {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  border-radius: 0 0 10px 10px;
+  box-shadow: 0 -2px 14px -2px var(--accent);
+}
+
+.rail-pulse {
+  margin-top: 8px;
+  padding: 11px 14px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--mute);
+}
+.rail-pulse b { color: var(--text); font-weight: 800; }
+.rail-pulse-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 16px;
+}
+.rail-pulse-bars i {
+  width: 3px;
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(180deg, var(--mint), var(--accent));
+  transform-origin: bottom;
+  transform: scaleY(0.25);
+}
+.playing .rail-pulse-bars i {
+  animation: v3eq 0.5s ease-in-out infinite alternate;
+}
+.rail-pulse-bars i:nth-child(2) { animation-delay: 0.1s; }
+.rail-pulse-bars i:nth-child(3) { animation-delay: 0.2s; }
+.rail-pulse-bars i:nth-child(4) { animation-delay: 0.3s; }
+.rail-pulse-bars i:nth-child(5) { animation-delay: 0.15s; }

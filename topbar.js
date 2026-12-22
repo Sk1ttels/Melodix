@@ -168,3 +168,52 @@
     }, 600);
   }
 })();
+
+// Studio v6: living round-info pills + compact audio pulse widget in left rail
+(() => {
+  const roundInfo = document.querySelector(".round-info");
+  if (roundInfo && !document.getElementById("mx-round-pills")) {
+    const wrap = document.createElement("div");
+    wrap.id = "mx-round-pills";
+    wrap.className = "round-pills";
+
+    const live = document.createElement("span");
+    live.className = "round-badge live";
+    live.id = "mx-live-state";
+    live.textContent = "READY";
+
+    const seg = document.createElement("span");
+    seg.className = "round-badge";
+    seg.id = "mx-seg-badge";
+    seg.textContent = "0.5s";
+
+    wrap.append(live, seg);
+    roundInfo.append(wrap);
+
+    setInterval(() => {
+      const aud = document.getElementById("audio");
+      const playing = Boolean(aud && !aud.paused);
+      live.textContent = playing ? "ON AIR" : "READY";
+      const nowMark = document.querySelector(".timeline-marks span.now") || document.querySelector(".timeline-marks span");
+      if (nowMark) seg.textContent = nowMark.textContent.trim();
+    }, 300);
+  }
+
+  const railNote = document.querySelector(".rail-note");
+  if (railNote && !document.getElementById("mx-rail-pulse")) {
+    const pulse = document.createElement("div");
+    pulse.id = "mx-rail-pulse";
+    pulse.className = "rail-pulse";
+
+    const txt = document.createElement("span");
+    txt.innerHTML = '<b>Stage Pulse:</b> синхронізація з плеєром';
+
+    const bars = document.createElement("span");
+    bars.className = "rail-pulse-bars";
+    bars.setAttribute("aria-hidden", "true");
+    for (let i = 0; i < 5; i++) bars.append(document.createElement("i"));
+
+    pulse.append(txt, bars);
+    railNote.after(pulse);
+  }
+})();
