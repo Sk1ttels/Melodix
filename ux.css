@@ -1,0 +1,12 @@
+.sound{font-size:13px;color:var(--mute);text-align:center}
+.sound summary{cursor:pointer;list-style:none;padding:6px 12px}
+.sound[open]{display:flex;flex-direction:column;align-items:center;gap:8px}
+button{min-height:36px}
+.btn,#guess-input{min-height:50px;font-size:16px}
+@media(max-width:959px){
+.app{display:flex;flex-direction:column}
+.app>.games{order:9;margin-top:14px}
+.card{padding:16px}
+.vinyl{width:min(210px,56vw)}
+.player-controls::after{display:none}
+.timeline-marks{margin-bottom:10px}}
