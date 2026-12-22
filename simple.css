@@ -1,0 +1,17 @@
+.app,.app:has(*){max-width:620px}
+.app{display:flex;flex-direction:column}
+.app>.card{order:0}
+#modes,nav.games{display:none!important}
+.picker{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.picker>*{min-height:58px;border-radius:18px;border:2px solid var(--line);background:var(--card);color:var(--text);font:700 17px "Golos Text",sans-serif;padding:0 14px;cursor:pointer}
+.type-btn{min-height:50px;font-size:17px}
+.play-btn{width:96px;height:96px;font-size:36px}
+.btn{min-height:60px;font-size:18px;border-radius:18px}
+#guess-input{min-height:62px;font-size:18px;border-radius:18px}
+.autocomplete-item{padding:16px;font-size:17px}
+.lang-btn{min-height:60px;font-size:17px}
+.attempt-item,.slot{height:44px;font-size:15px;line-height:26px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.tiles button{min-height:90px;font-size:18px}
+#countdown{color:var(--mute);margin-bottom:12px}
+@media(max-width:700px){.action-buttons .btn{padding:8px}.card{padding:14px}.vinyl{width:min(200px,52vw)}}
