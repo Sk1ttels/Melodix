@@ -14,6 +14,22 @@
     .gnav button:not(:first-child):hover{background:color-mix(in srgb,var(--sun) 22%,transparent)}
     .gnav button:active{transform:scale(.97)}
     @media(max-width:600px){.app>.header>.gnav{grid-template-columns:1fr 1fr}.app>.header>.header-right{justify-content:center;margin:0 auto}}
+
+    /* спокійний вигляд сторінки гри: менше рамок і дублікатів, більше повітря */
+    html:not(.focus) .app{gap:16px!important}
+    .app>.header{background:none!important;border:0!important;padding:6px 0 0!important}
+    .app>.header .header-right>button,.app>.header .chips>.chip{border-color:transparent;background:color-mix(in srgb,var(--card) 60%,transparent)}
+    .app>.header .chips>.chip{min-height:32px;font-size:12px;opacity:.85}.app>.header .chips>.chip:hover{opacity:1}
+    .app>.header .chips>.chip.on{background:color-mix(in srgb,var(--sun) 18%,transparent);border-color:transparent;color:var(--sun);opacity:1}
+    .app>.header>.chips{order:11}.app>.header>.gnav{max-width:760px;margin:0 auto;border:0;background:color-mix(in srgb,var(--card) 55%,transparent)}
+    .app>.hud{min-height:36px;padding-top:6px;padding-bottom:6px;border:0;font-size:13px}
+    .app>.five{min-height:52px;padding:10px;font-size:16px;border-radius:18px}
+    .app>.card{border:0!important;border-radius:28px!important;box-shadow:0 20px 50px #0004;padding:24px}
+    .side .pulse,.side .panel:not(.promo)>p:not(.catalog),.side .panel>progress{display:none!important}
+    .side .panel,.side>select,.side>.wide{border:0;box-shadow:none;background:color-mix(in srgb,var(--card) 65%,transparent)}
+    .side .quick button{border:0;background:#0003;min-height:38px}
+    .card .slot,.card .attempt-item{border-color:color-mix(in srgb,var(--line) 55%,transparent);min-height:30px}
+    .shelf h2{margin-top:8px}.shelf .tile{border:0}
   `));
   const nav = mk("nav", "", "gnav");
   const draw = () => nav.replaceChildren(...[["🏠 Головна", "🏠 Home"], ["🎮 Соло", "🎮 Solo"], ["🌍 Країни", "🌍 Countries"], ["👥 З друзями", "👥 Friends"]].map(([uk, en], i) =>
