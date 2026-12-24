@@ -22,6 +22,7 @@
   setInterval(render, 15000);
   document.querySelectorAll(".ui-lang-btn").forEach((b) => b.addEventListener("click", render));
 
+  window.playlistDetails = (id) => details(id);
   function details(id) {
     open(t().modes[id]);
     let count = 10;
@@ -106,7 +107,7 @@
         const hints = mk("div");
         field.oninput = () => {
           const q = field.value.trim().toLowerCase();
-          const match = q.length < 2 ? [] : [...new Set(tracksCatalog.map(label))].filter((x) => x.toLowerCase().includes(q)).slice(0, 6);
+          const match = q.length < 2 ? [] : [...new Set([label(tr), ...listPool(id).map(label), ...tracksCatalog.map(label)])].filter((x) => x.toLowerCase().includes(q)).sort().slice(0, 6);
           hints.replaceChildren(...match.map((x) => mk("button", x, "lang-btn full-width", () => answer(x))));
         };
         area.append(field, hints, mk("button", L("Здаюся", "Give up"), "btn secondary full-width", () => answer("")));
