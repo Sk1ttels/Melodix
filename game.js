@@ -108,6 +108,7 @@
       row.append(mk("span", `${q.done.includes(key) ? "✅" : "🎁"} ${L(uk, en)}`), bar);
       list.append(row);
     });
+    if (window.renderHub) return window.renderHub(home, { menu, list, level: level(), rank: rank() });
     home.replaceChildren(mk("h1", "MELODIX"), mk("p", `${L("Рівень", "Level")} ${level()} · ${rank()} · ${xp} XP`), ...items.map(([text, cls, fn]) => mk("button", text, cls, go(fn))),
       mk("button", uiLang === "en" ? "Українською" : "In English", "small", () => { document.querySelector(`.ui-lang-btn[data-lang="${uiLang === "en" ? "uk" : "en"}"]`).click(); menu(true); draw(); }), list);
   }

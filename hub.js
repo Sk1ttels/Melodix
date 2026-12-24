@@ -1,0 +1,119 @@
+(() => {
+  const L = (uk, en) => (uiLang === "en" ? en : uk);
+  const IDS = ["lite", "classic", "pop", "rock", "rap", "new", "ua", "asia", "latin", "world"];
+  const NEWS = [
+    ["🎄 Зимовий Melodix", "🎄 Winter Melodix", "Нова головна, сніг і таблиця рекордів.", "New home screen, snow and records."],
+    ["✨ Режим Лайт", "✨ Lite mode", "20 секунд і чотири картки з обкладинками.", "20 seconds and four cover cards."],
+    ["⏪ Реверс", "⏪ Reverse", "Обери плейлист і впізнай трек задом наперед.", "Pick a playlist and name the track backwards."],
+    ["🎯 5 треків дня", "🎯 Daily five", "Щодня нові треки, максимум 30 очок.", "New tracks daily, 30 points max."],
+  ];
+  let tab = "main", news = 0, clock = null;
+
+  window.renderHub = (home, ctx) => {
+    const redraw = () => window.renderHub(home, ctx);
+    const leave = (fn) => () => { ctx.menu(false); fn?.(); };
+    const game_ = (i) => leave(() => document.querySelectorAll("nav.games button")[i].click());
+    const daily = leave(() => document.querySelector(".five").click());
+    const card = (icon, title, text, fn, cls = "") => {
+      const b = mk("button", "", "hcard " + cls, fn);
+      b.append(mk("i", icon), mk("b", title), mk("small", text));
+      return b;
+    };
+    const section = (title, ...kids) => {
+      const s = mk("section", "");
+      s.append(mk("h2", title), ...kids);
+      return s;
+    };
+    const grid = (cls, ...kids) => { const g = mk("div", "", cls); g.append(...kids); return g; };
+
+    const nav = grid("hnav", mk("strong", "MELODIX"));
+    [["main", "Головна", "Home"], ["solo", "Соло", "Solo"], ["friends", "З друзями", "Friends"]].forEach(([key, uk, en]) =>
+      nav.append(mk("button", L(uk, en), key === tab ? "on" : "", () => { tab = key; redraw(); })));
+    nav.append(mk("button", uiLang === "en" ? "UK" : "EN", "", () => { document.querySelector(`.ui-lang-btn[data-lang="${uiLang === "en" ? "uk" : "en"}"]`).click(); redraw(); }));
+
+    const body = mk("div", "", "hbody");
+    if (tab === "main") {
+      // daily hero with today's five results and a countdown
+      const state = store("five");
+      const results = state?.date === new Date().toLocaleDateString("sv") ? state.results : [];
+      const hero = mk("button", "", "hero", daily);
+      const left = mk("small", "");
+      const boxes = grid("boxes", ...[0, 1, 2, 3, 4].map((i) => mk("span", i < results.length ? (results[i] ? "✅" : "❌") : "?")));
+      hero.append(mk("b", L("Щоденний", "Daily")), left, boxes, mk("em", L("Грати →", "Play →")));
+      const countdown = () => {
+        const now = new Date(), end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+        const s = Math.floor((end - now) / 1000);
+        left.textContent = L("П’ять треків дня, залишилось ", "Five tracks of the day, time left ") + [s / 3600, (s / 60) % 60, s % 60].map((v) => String(Math.floor(v)).padStart(2, "0")).join(":");
+      };
+      countdown();
+      clearInterval(clock);
+      clock = setInterval(countdown, 1000);
+
+      const [uk, en, duk, den] = NEWS[news];
+      const paper = grid("news", mk("span", `${L("Новини", "News")} ${news + 1} / ${NEWS.length}`), mk("h3", L(uk, en)), mk("p", L(duk, den)),
+        grid("arrows", mk("button", "←", "", () => { news = (news + NEWS.length - 1) % NEWS.length; redraw(); }), mk("button", "→", "", () => { news = (news + 1) % NEWS.length; redraw(); })));
+
+      const lists = grid("shelfrow", ...IDS.map((id, i) => {
+        const pool = getPoolByMode(id), cover = pool.filter((x) => x.cover);
+        const tile = card("", t().modes[id], `${pool.length} ${L("треків", "tracks")}`, leave(() => document.querySelectorAll(".tile")[i].click()), "list");
+        if (cover.length) tile.style.setProperty("--cover", `url("${cover[(i * 7) % cover.length].cover}")`);
+        return tile;
+      }));
+
+      let stats = {};
+      try { stats = JSON.parse(localStorage.getItem("melodix_stats")) || {}; } catch (_) {}
+      const table = document.createElement("table");
+      [["🏆 " + L("Очки", "Points"), score], ["🔥 " + L("Найкраща серія", "Best streak"), stats.best || 0], ["🎵 " + L("Вгадано", "Guessed"), stats.won || 0], ["⭐ " + L("Рівень", "Level"), `${ctx.level} · ${ctx.rank}`], ["🎯 " + L("Сьогодні", "Today"), `${results.reduce((a, b) => a + b, 0)} / 30`]].forEach((row) => {
+        const tr = table.insertRow();
+        row.forEach((v) => (tr.insertCell().textContent = v));
+      });
+
+      body.append(grid("top", hero, paper), section(L("Плейлисти", "Playlists"), lists),
+        grid("two", section(L("Мої рекорди", "My records"), table, mk("button", L("Таблиця лідерів →", "Leaderboard →"), "wide", leave(() => [...document.querySelectorAll(".header-right button")].find((b) => b.textContent.includes("🏆")).click()))), section("", ctx.list)));
+    } else if (tab === "solo") {
+      body.append(section(L("Одиночні режими", "Solo modes"), grid("cards4",
+        card("🎯", L("Щоденний", "Daily five"), L("5 треків, 30 очок", "5 tracks, 30 points"), daily),
+        card("⌨️", L("Класика", "Classic"), L("Впиши назву, 6 спроб", "Type the title, 6 tries"), leave(() => document.querySelector("#type-endless").click())),
+        card("⚡", L("Бліц", "Blitz"), L("60 секунд на все", "60 seconds, go"), game_(1)),
+        card("📆", L("Вгадай рік", "Guess the year"), L("Коли вийшов трек?", "When was it released?"), game_(2)),
+        card("🗣️", L("Вгадай мову", "Guess the language"), L("П’ять варіантів", "Five options"), leave(() => document.querySelector('.mode-btn[data-mode="guess_lang"]').click())),
+        card("🎧", L("Свій плейлист", "Your playlist"), L("Твої виконавці", "Your artists"), game_(4)),
+        card("🏅", L("Досягнення", "Achievements"), L("Збери всі сім", "Collect all seven"), game_(5)))));
+    } else {
+      body.append(section(L("Гра з друзями", "Play with friends"), grid("cards4",
+        card("🎉", L("Вечірка", "Party"), L("2–4 гравці за одним екраном", "2–4 players, one screen"), game_(0)),
+        card("⚔️", L("Дуель", "Duel"), L("Надішли другу посилання з викликом", "Send a friend a challenge link"), game_(3)))));
+    }
+    const snow = grid("snow", ...Array.from({ length: 28 }, (_, i) => {
+      const f = mk("i", "❄");
+      f.style.cssText = `left:${(i * 37) % 100}%;animation-delay:-${(i * 1.7) % 12}s;animation-duration:${8 + (i % 6)}s;font-size:${8 + (i % 4) * 4}px`;
+      return f;
+    }));
+    home.replaceChildren(snow, nav, body);
+  };
+
+  // a silly line after every round
+  const JOKES = {
+    win: [["Вуха на мільйон 👂", "Golden ears 👂"], ["Шазам нервує 😎", "Shazam is nervous 😎"], ["Діджей, це ти? 🎧", "DJ, is that you? 🎧"], ["Сусіди аплодують 👏", "The neighbours applaud 👏"]],
+    lose: [["Це був не твій трек 🙃", "Not your track 🙃"], ["Кіт знав відповідь 🐈", "The cat knew it 🐈"], ["Навушники не винні 🎧", "Don’t blame the headphones 🎧"], ["Наспівай ще раз у душі 🚿", "Practise in the shower 🚿"]],
+  };
+  const finish = finishRound;
+  finishRound = (won) => {
+    const fresh = !roundFinished;
+    finish(won);
+    if (!fresh) return;
+    const list = JOKES[won ? "win" : "lose"];
+    const toast = mk("div", L(...list[Math.floor(Math.random() * list.length)]), "toast");
+    document.body.append(toast);
+    setTimeout(() => toast.remove(), 2600);
+  };
+
+  // the catalog loads after the page, so redraw as soon as it is there
+  const wait = setInterval(() => {
+    if (!tracksCatalog.length) return;
+    clearInterval(wait);
+    document.querySelector(".ui-lang-btn.active").click();
+    if (!document.querySelector(".home").hidden) document.querySelector(".hud").click();
+  }, 300);
+  document.querySelector(".hud").click();
+})();
