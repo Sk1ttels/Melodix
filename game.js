@@ -32,7 +32,7 @@
   document.querySelector(".header").after(hud);
   const draw = () => {
     const from = (level() - 1) ** 2 * 100, to = level() ** 2 * 100;
-    hud.replaceChildren(mk("b", `🏠 ${L("Рівень", "Level")} ${level()} · ${rank()}`), mk("span", `${xp - from} / ${to - from} XP`));
+    hud.replaceChildren(mk("b", `⭐ ${L("Рівень", "Level")} ${level()} · ${rank()}`), mk("span", `${xp - from} / ${to - from} XP`));
     hud.style.setProperty("--fill", `${((xp - from) / (to - from)) * 100}%`);
   };
 
