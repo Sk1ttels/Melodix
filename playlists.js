@@ -32,7 +32,7 @@
     })));
     box.append(mk("p", L("Кількість треків і формат гри:", "Number of tracks and game format:")), counts);
     FORMATS.forEach(([key, uk, en, duk, den]) => {
-      const row = mk("button", "", "lang-btn full-width format", () => (key === "battle" ? battle(id) : run(id, key, count)));
+      const row = mk("button", "", "lang-btn full-width format", () => (key === "battle" ? battle(id) : key === "pick" ? window.liteGame(id, count) : run(id, key, count)));
       row.append(mk("b", L(uk, en)), mk("small", L(duk, den)));
       box.append(row);
     });

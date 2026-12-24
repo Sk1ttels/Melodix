@@ -36,13 +36,43 @@
     hud.style.setProperty("--fill", `${((xp - from) / (to - from)) * 100}%`);
   };
 
+  // three tasks a day and a streak of days played
+  const day = (shift = 0) => new Date(Date.now() - shift * 864e5).toLocaleDateString("sv");
+  const TASKS = [["wins", 5, "Вгадай 5 треків", "Guess 5 tracks"], ["combo", 3, "3 правильні поспіль", "3 correct in a row"], ["rounds", 10, "Зіграй 10 раундів", "Play 10 rounds"]];
+  const quests = () => {
+    const q = store("quests");
+    return q?.date === day() ? q : { date: day(), wins: 0, combo: 0, rounds: 0, done: [] };
+  };
+  const days = () => {
+    const d = store("days");
+    return d && (d.last === day() || d.last === day(1)) ? d : { last: "", count: 0 };
+  };
+  const track = (won) => {
+    const d = days();
+    if (d.last !== day()) store("days", { last: day(), count: d.count + 1 });
+    const q = quests();
+    q.rounds++;
+    if (won) q.wins++;
+    q.combo = Math.max(q.combo, combo);
+    TASKS.forEach(([key, goal, uk, en]) => {
+      if (q[key] < goal || q.done.includes(key)) return;
+      q.done.push(key);
+      xp += 150;
+      store("xp", xp);
+      draw();
+      setTimeout(() => pop(`🎁 +150 XP`), 900);
+    });
+    store("quests", q);
+  };
+
   const result = (won) => {
-    if (!won) { combo = 0; return beep([220, 160], "sawtooth"); }
+    if (!won) { combo = 0; track(false); return beep([220, 160], "sawtooth"); }
     const before = level(), gain = 50 + Math.min(combo, 5) * 10;
     combo++;
     xp += gain;
     store("xp", xp);
     draw();
+    track(true);
     if (level() > before) { beep([523, 659, 784, 1047]); return pop(L(`⬆️ Рівень ${level()}!`, `⬆️ Level ${level()}!`)); }
     beep([523, 784]);
     pop(combo > 1 ? `+${gain} XP · 🔥 x${combo}` : `+${gain} XP`);
@@ -70,10 +100,20 @@
       [L("⚡ Бліц", "⚡ Blitz"), "", () => games()[1].click()],
       [L("🎉 Вечірка з друзями", "🎉 Party with friends"), "", () => games()[0].click()],
     ];
+    const q = quests(), list = mk("div", "", "quests");
+    list.append(mk("b", `${L("Завдання дня", "Daily tasks")} · 🔥 ${days().count} ${L("дн.", "days")}`));
+    TASKS.forEach(([key, goal, uk, en]) => {
+      const row = mk("div", "");
+      const bar = Object.assign(document.createElement("progress"), { max: goal, value: Math.min(q[key], goal) });
+      row.append(mk("span", `${q.done.includes(key) ? "✅" : "🎁"} ${L(uk, en)}`), bar);
+      list.append(row);
+    });
     home.replaceChildren(mk("h1", "MELODIX"), mk("p", `${L("Рівень", "Level")} ${level()} · ${rank()} · ${xp} XP`), ...items.map(([text, cls, fn]) => mk("button", text, cls, go(fn))),
-      mk("button", uiLang === "en" ? "Українською" : "In English", "small", () => { document.querySelector(`.ui-lang-btn[data-lang="${uiLang === "en" ? "uk" : "en"}"]`).click(); menu(true); draw(); }));
+      mk("button", uiLang === "en" ? "Українською" : "In English", "small", () => { document.querySelector(`.ui-lang-btn[data-lang="${uiLang === "en" ? "uk" : "en"}"]`).click(); menu(true); draw(); }), list);
   }
   document.querySelectorAll(".ui-lang-btn").forEach((b) => b.addEventListener("click", draw));
+  // keys must not control the game hidden behind the menu
+  window.addEventListener("keydown", (e) => { if (!home.hidden && !dlg.open) e.stopImmediatePropagation(); }, true);
   draw();
   menu(!location.hash.startsWith("#duel="));
 })();
