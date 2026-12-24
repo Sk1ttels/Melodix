@@ -1,0 +1,18 @@
+html.focus .side,html.focus .chips,html.focus .eq,html.focus #backdrop,html.focus .card>.round-info{display:none!important}
+html.focus body{background:var(--bg)}
+html.focus .app{display:flex!important;flex-direction:column;max-width:560px!important}
+html.focus .header{justify-content:center;flex-wrap:wrap;background:none;border-bottom:1px solid var(--line);border-radius:0;padding:0 0 10px}
+html.focus .header-right{flex-wrap:wrap!important;justify-content:center;width:100%}
+html.focus .logo{width:100%;text-align:center;font-size:30px}
+html.focus .app>.card{display:flex!important;flex-direction:column;min-height:0;background:none;border:0;box-shadow:none;padding:0;backdrop-filter:none}
+html.focus .card>.slots{order:1;grid-template-columns:1fr;margin:0 0 14px}
+html.focus .slot,html.focus .attempt-item{height:44px;border-radius:6px}
+html.focus .card>.hints-bar{order:2}
+html.focus .card>.timeline-wrapper{order:3;margin:0}
+html.focus .card>.player-controls{order:4}
+html.focus .card>:is(.search-area,.lang-area,.result-area){order:5}
+html.focus .card>:is(button,.status-text){order:6;margin-top:10px}
+html.focus .vinyl{width:auto;aspect-ratio:auto;background:none;box-shadow:none;animation:none}
+html.focus .art,html.focus .player-controls::after{display:none}
+html.focus .vinyl .play-btn{animation:none;background:none;border:3px solid var(--text);color:var(--text)}
+.focus-btn{display:block;margin:0 auto 10px}

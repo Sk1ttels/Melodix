@@ -1,6 +1,8 @@
 (() => {
   // one "Українська|English" pair per line
   const D = new Map(`Ігри|Games
+Усі функції|All features
+Простий режим|Simple mode
 Бліц|Blitz
 Рік|Year
 Дуель|Duel
