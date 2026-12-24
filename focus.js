@@ -9,3 +9,15 @@
   document.querySelector(".header").after(btn);
   apply(store("focus") ?? true);
 })();
+(() => {
+  const root = document.documentElement;
+  const btn = mk("button", "", "stats", () => apply(!root.classList.contains("light")));
+  const apply = (on) => {
+    root.classList.toggle("light", on);
+    btn.textContent = on ? "🌙" : "☀️";
+    btn.ariaLabel = "Light / dark";
+    store("light", on);
+  };
+  document.querySelector(".header-right").prepend(btn);
+  apply(store("light") ?? false);
+})();

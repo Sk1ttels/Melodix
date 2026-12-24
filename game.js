@@ -1,0 +1,79 @@
+(() => {
+  const L = (uk, en) => (uiLang === "en" ? en : uk);
+  const RANKS = [["Слухач", "Listener"], ["Меломан", "Music fan"], ["Діджей", "DJ"], ["Продюсер", "Producer"], ["Маестро", "Maestro"], ["Легенда", "Legend"]];
+  let xp = store("xp") || 0, combo = 0, ctx = null;
+  const level = () => Math.floor(Math.sqrt(xp / 100)) + 1;
+  const rank = () => L(...RANKS[Math.min(RANKS.length - 1, Math.floor((level() - 1) / 3))]);
+
+  // short synthesized sounds, no files needed
+  const beep = (notes, type = "triangle") => {
+    try {
+      ctx ||= new AudioContext();
+      ctx.resume();
+      notes.forEach((freq, i) => {
+        const o = ctx.createOscillator(), g = ctx.createGain(), at = ctx.currentTime + i * 0.09;
+        o.type = type;
+        o.frequency.value = freq;
+        g.gain.setValueAtTime(0.08, at);
+        g.gain.exponentialRampToValueAtTime(0.001, at + 0.18);
+        o.connect(g).connect(ctx.destination);
+        o.start(at);
+        o.stop(at + 0.2);
+      });
+    } catch (_) {}
+  };
+  const pop = (text) => {
+    const el = mk("div", text, "pop");
+    (dlg.open ? dlg : document.body).append(el);
+    setTimeout(() => el.remove(), 1400);
+  };
+
+  const hud = mk("button", "", "hud", () => menu(true));
+  document.querySelector(".header").after(hud);
+  const draw = () => {
+    const from = (level() - 1) ** 2 * 100, to = level() ** 2 * 100;
+    hud.replaceChildren(mk("b", `🏠 ${L("Рівень", "Level")} ${level()} · ${rank()}`), mk("span", `${xp - from} / ${to - from} XP`));
+    hud.style.setProperty("--fill", `${((xp - from) / (to - from)) * 100}%`);
+  };
+
+  const result = (won) => {
+    if (!won) { combo = 0; return beep([220, 160], "sawtooth"); }
+    const before = level(), gain = 50 + Math.min(combo, 5) * 10;
+    combo++;
+    xp += gain;
+    store("xp", xp);
+    draw();
+    if (level() > before) { beep([523, 659, 784, 1047]); return pop(L(`⬆️ Рівень ${level()}!`, `⬆️ Level ${level()}!`)); }
+    beep([523, 784]);
+    pop(combo > 1 ? `+${gain} XP · 🔥 x${combo}` : `+${gain} XP`);
+  };
+  const finish = finishRound;
+  finishRound = (won) => { const fresh = !roundFinished; finish(won); if (fresh) result(won); };
+  // mini-games announce answers with a tick or a cross
+  new MutationObserver((list) => list.forEach((m) => m.addedNodes.forEach((n) => {
+    const text = n.nodeType === 1 && n.tagName === "P" ? n.textContent : "";
+    if (/^[✅❌]/.test(text)) result(text.startsWith("✅"));
+  }))).observe(dlg, { childList: true, subtree: true });
+
+  const home = mk("div", "", "home");
+  document.body.append(home);
+  function menu(show) {
+    home.hidden = !show;
+    if (!show) return;
+    stopAudio();
+    const go = (fn) => () => { menu(false); beep([440]); fn?.(); };
+    const games = () => document.querySelectorAll("nav.games button");
+    const items = [
+      [L("▶ ГРАТИ", "▶ PLAY"), "big"],
+      [L("🎯 5 треків дня", "🎯 Daily five"), "", () => document.querySelector(".five").click()],
+      [L("🎵 Плейлисти", "🎵 Playlists"), "", () => document.querySelector(".shelf").scrollIntoView({ behavior: "smooth" })],
+      [L("⚡ Бліц", "⚡ Blitz"), "", () => games()[1].click()],
+      [L("🎉 Вечірка з друзями", "🎉 Party with friends"), "", () => games()[0].click()],
+    ];
+    home.replaceChildren(mk("h1", "MELODIX"), mk("p", `${L("Рівень", "Level")} ${level()} · ${rank()} · ${xp} XP`), ...items.map(([text, cls, fn]) => mk("button", text, cls, go(fn))),
+      mk("button", uiLang === "en" ? "Українською" : "In English", "small", () => { document.querySelector(`.ui-lang-btn[data-lang="${uiLang === "en" ? "uk" : "en"}"]`).click(); menu(true); draw(); }));
+  }
+  document.querySelectorAll(".ui-lang-btn").forEach((b) => b.addEventListener("click", draw));
+  draw();
+  menu(!location.hash.startsWith("#duel="));
+})();
