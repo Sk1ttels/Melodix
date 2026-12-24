@@ -1,7 +1,9 @@
 (() => {
   const L = (uk, en) => (uiLang === "en" ? en : uk);
   const TIMES = [0.5, 1, 2, 4, 8, 15];
-  const today = () => new Date().toLocaleDateString("sv");
+  const real = () => new Date().toLocaleDateString("sv");
+  const today = () => window.dailyDate || real();
+  const key = () => (today() === real() ? "five" : "five_" + today());
   let stopTimer = null;
   dlg.addEventListener("close", () => { clearTimeout(stopTimer); player.pause(); dlg.classList.remove("day"); });
 
@@ -20,12 +22,15 @@
   async function start() {
     open(L("5 треків дня", "Daily five"));
     dlg.classList.add("day");
-    let s = store("five");
+    const slot = key();
+    let s = store(slot);
+    const old = store("five");
+    if (!s && old?.date === today()) s = old;
     if (!s || s.date !== today()) s = { date: today(), i: 0, tries: [], results: [] };
     const me = game, list = todays();
     const head = mk("div", "", "pills"), rows = mk("ol", "", "tries"), panel = mk("div", "", "deck");
     box.append(head, rows, panel);
-    const save = () => store("five", s);
+    const save = () => store(slot, s);
     const total = () => s.results.reduce((a, b) => a + b, 0);
     const draw = () => {
       head.replaceChildren(...[0, 1, 2, 3, 4].map((k) => mk("span", String(k + 1), k < s.results.length ? (s.results[k] ? "won" : "lost") : k === s.i ? "now" : "")), mk("b", `${total()} / 30`));
@@ -38,7 +43,7 @@
       draw();
       if (s.i >= 5) {
         const squares = s.results.map((p) => (p ? "🟩" : "🟥")).join("");
-        return panel.replaceChildren(mk("h2", L(`Підсумок: ${total()} з 30`, `Score: ${total()} of 30`)), mk("p", squares), mk("p", L("Нові треки завтра.", "New tracks tomorrow.")),
+        return panel.replaceChildren(mk("h2", L(`Підсумок: ${total()} з 30`, `Score: ${total()} of 30`)), mk("p", squares), mk("p", s.date === real() ? L("Нові треки завтра.", "New tracks tomorrow.") : L("Обери інший день на головній.", "Pick another day on the home screen.")),
           mk("button", L("Поділитися", "Share"), "btn primary full-width", () => navigator.clipboard.writeText(`Melodix ${s.date}: ${total()}/30 ${squares}\n${location.href.split("#")[0]}`)));
       }
       panel.replaceChildren(mk("p", L("Завантаження...", "Loading...")));

@@ -13,7 +13,8 @@
     const redraw = () => window.renderHub(home, ctx);
     const leave = (fn) => () => { ctx.menu(false); fn?.(); };
     const game_ = (i) => leave(() => document.querySelectorAll("nav.games button")[i].click());
-    const daily = leave(() => document.querySelector(".five").click());
+    const play = (date) => leave(() => { window.dailyDate = date; document.querySelector(".five").click(); });
+    const daily = play(null);
     const card = (icon, title, text, fn, cls = "") => {
       const b = mk("button", "", "hcard " + cls, fn);
       b.append(mk("i", icon), mk("b", title), mk("small", text));
@@ -68,7 +69,16 @@
         row.forEach((v) => (tr.insertCell().textContent = v));
       });
 
-      body.append(grid("top", hero, paper), section(L("Плейлисти", "Playlists"), lists),
+      const past = grid("past", ...[1, 2, 3, 4, 5, 6, 7].map((back) => {
+        const d = new Date();
+        d.setDate(d.getDate() - back);
+        const date = d.toLocaleDateString("sv"), done = store("five_" + date) || (state?.date === date ? state : null);
+        const points = done?.results.reduce((a, b) => a + b, 0);
+        const b = mk("button", "", done?.results.length === 5 ? "done" : "", play(date));
+        b.append(mk("b", String(d.getDate())), mk("small", done ? `${points}/30` : d.toLocaleDateString(uiLang === "en" ? "en" : "uk", { month: "short" })));
+        return b;
+      }));
+      body.append(grid("top", hero, paper), section(L("Минулі дні", "Past days"), past), section(L("Плейлисти", "Playlists"), lists),
         grid("two", section(L("Мої рекорди", "My records"), table, mk("button", L("Таблиця лідерів →", "Leaderboard →"), "wide", leave(() => [...document.querySelectorAll(".header-right button")].find((b) => b.textContent.includes("🏆")).click()))), section("", ctx.list)));
     } else if (tab === "solo") {
       body.append(section(L("Одиночні режими", "Solo modes"), grid("cards4",
