@@ -55,7 +55,7 @@
         grid("arrows", mk("button", "←", "", () => { news = (news + NEWS.length - 1) % NEWS.length; redraw(); }), mk("button", "→", "", () => { news = (news + 1) % NEWS.length; redraw(); })));
 
       const lists = grid("shelfrow", ...IDS.map((id, i) => {
-        const pool = getPoolByMode(id), cover = pool.filter((x) => x.cover);
+        const pool = listPool(id), cover = pool.filter((x) => x.cover);
         const tile = card("", t().modes[id], `${pool.length} ${L("треків", "tracks")}`, leave(() => document.querySelectorAll(".tile")[i].click()), "list");
         if (cover.length) tile.style.setProperty("--cover", `url("${cover[(i * 7) % cover.length].cover}")`);
         return tile;

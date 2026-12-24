@@ -27,6 +27,12 @@
     return playType === "daily" ? all.filter((x) => !String(x.id).startsWith("bg_")) : all;
   };
 
+  window.listPool = (id) => {
+    const keep = playType;
+    playType = "endless";
+    try { return getPoolByMode(id); } finally { playType = keep; }
+  };
+
   async function next() {
     const item = queue.find(([, name]) => !cache.done.includes(name));
     if (!item) return;

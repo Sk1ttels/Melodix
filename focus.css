@@ -83,3 +83,15 @@ dialog.lite progress::-webkit-progress-bar{background:var(--line)}dialog.lite pr
 .tiles-row .tile.covered{min-height:130px;background:linear-gradient(transparent 30%,#000d),var(--cover) center/cover;color:#fff}
 .tile.covered span{color:#ddd}
 .cards{grid-template-columns:minmax(0,1fr)}.song{min-width:0;width:100%}
+@media(min-width:900px){
+html:not(.focus) .app{grid-template-rows:none;grid-auto-rows:min-content}
+html:not(.focus) .app>.header{grid-area:1/1/2/-1}
+html:not(.focus) .app>.hud{grid-area:2/1/3/-1;margin:0}
+html:not(.focus) .app>.side{grid-area:3/1/6/2;align-self:start}
+html:not(.focus) .app>.five{grid-area:3/2;margin:0}
+html:not(.focus) .app>.card{grid-area:4/2}
+html:not(.focus) .app>.shelf{grid-area:5/2;min-width:0}
+html:not(.focus) .app>.focus-btn{grid-area:6/1/7/-1;margin:0 auto}
+html:not(.focus) .app{grid-template-columns:200px minmax(0,1fr)}
+html:not(.focus) .shelf .tiles-row{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:120px;overflow-x:auto;padding-bottom:6px}
+html:not(.focus) .app>.card{min-height:0}}

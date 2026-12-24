@@ -13,7 +13,7 @@
     const tiles = mk("div", "", "tiles-row");
     LISTS.forEach((id) => {
       const card = mk("button", "", "tile", () => details(id));
-      card.append(mk("b", t().modes[id]), mk("span", `${getPoolByMode(id).length} ${L("треків", "tracks")}`));
+      card.append(mk("b", t().modes[id]), mk("span", `${listPool(id).length} ${L("треків", "tracks")}`));
       tiles.append(card);
     });
     section.replaceChildren(mk("h2", L("Плейлисти", "Playlists")), tiles);
@@ -41,7 +41,7 @@
   // battle reuses the party mode, limited to the chosen playlist
   function battle(id) {
     const all = tracksCatalog;
-    tracksCatalog = getPoolByMode(id);
+    tracksCatalog = listPool(id);
     const restore = () => { tracksCatalog = all; dlg.removeEventListener("close", restore); };
     dlg.addEventListener("close", restore);
     [...document.querySelectorAll("nav.games button")][0].click();
@@ -68,7 +68,7 @@
   function run(id, format, count) {
     silence();
     open(t().modes[id]);
-    const me = game, queue = shuffle(getPoolByMode(id)), info = mk("p"), area = mk("div");
+    const me = game, queue = shuffle(listPool(id)), info = mk("p"), area = mk("div");
     let replay = () => {}, n = 0, points = 0;
     box.append(info, mk("button", L("▶ Грати ще раз", "▶ Play again"), "btn secondary full-width", () => replay()), area);
     async function next() {

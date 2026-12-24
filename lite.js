@@ -8,7 +8,7 @@
     stop();
     open(t().modes[id]);
     dlg.classList.add("lite");
-    const me = game, pool = getPoolByMode(id), queue = shuffle(pool);
+    const me = game, pool = listPool(id), queue = shuffle(pool);
     let n = 0, points = 0;
     const info = mk("div", "", "lite-top"), area = mk("div");
     box.append(info, area);
@@ -97,7 +97,7 @@
   // playlist tiles get a cover from one of their tracks
   const paint = () => document.querySelectorAll(".tile").forEach((tile, i) => {
     const id = ["lite", "classic", "pop", "rock", "rap", "new", "ua", "asia", "latin", "world"][i];
-    const withCover = getPoolByMode(id).filter((x) => x.cover);
+    const withCover = listPool(id).filter((x) => x.cover);
     if (!withCover.length) return;
     tile.style.setProperty("--cover", `url("${withCover[(i * 7) % withCover.length].cover}")`);
     tile.classList.add("covered");
