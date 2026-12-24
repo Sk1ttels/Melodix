@@ -24,3 +24,9 @@ dialog.screen>.screen-body>p{text-align:center}
 dialog.screen>.btn{display:none}
 dialog.screen .format{padding:18px}
 textarea.field{font:inherit;resize:vertical}.screen-body h3{margin:18px 0 8px}
+.countries{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:12px}
+.countries .country{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px;border-radius:var(--r-panel);border:1px solid var(--line);background:var(--card);color:inherit}
+.countries .country i{font-style:normal;font-size:32px}
+.countries .country.main{border-color:color-mix(in srgb,var(--sun) 55%,var(--line))}
+.countries .country:hover{border-color:var(--sun);transform:translateY(-2px)}
+.hnav{flex-wrap:wrap}

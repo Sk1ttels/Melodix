@@ -28,7 +28,7 @@
     const grid = (cls, ...kids) => { const g = mk("div", "", cls); g.append(...kids); return g; };
 
     const nav = grid("hnav", mk("strong", "MELODIX"));
-    [["main", "Головна", "Home"], ["solo", "Соло", "Solo"], ["friends", "З друзями", "Friends"]].forEach(([key, uk, en]) =>
+    [["main", "Головна", "Home"], ["solo", "Соло", "Solo"], ["countries", "Країни", "Countries"], ["friends", "З друзями", "Friends"]].forEach(([key, uk, en]) =>
       nav.append(mk("button", L(uk, en), key === tab ? "on" : "", () => { tab = key; redraw(); })));
     nav.append(mk("button", uiLang === "en" ? "UK" : "EN", "", () => { document.querySelector(`.ui-lang-btn[data-lang="${uiLang === "en" ? "uk" : "en"}"]`).click(); redraw(); }));
 
@@ -80,6 +80,8 @@
       }));
       body.append(grid("top", hero, paper), section(L("Минулі дні", "Past days"), past), section(L("Плейлисти", "Playlists"), lists),
         grid("two", section(L("Мої рекорди", "My records"), table, mk("button", L("Таблиця лідерів →", "Leaderboard →"), "wide", leave(() => [...document.querySelectorAll(".header-right button")].find((b) => b.textContent.includes("🏆")).click()))), section("", ctx.list)));
+    } else if (tab === "countries") {
+      window.renderCountries(body, leave);
     } else if (tab === "solo") {
       body.append(section(L("Одиночні режими", "Solo modes"), grid("cards4",
         card("🎯", L("Щоденний", "Daily five"), L("5 треків, 30 очок", "5 tracks, 30 points"), daily),
