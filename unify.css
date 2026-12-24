@@ -30,3 +30,7 @@ textarea.field{font:inherit;resize:vertical}.screen-body h3{margin:18px 0 8px}
 .countries .country.main{border-color:color-mix(in srgb,var(--sun) 55%,var(--line))}
 .countries .country:hover{border-color:var(--sun);transform:translateY(-2px)}
 .hnav{flex-wrap:wrap}
+.site-foot{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:18px;justify-content:center;padding:26px 12px 40px;font-size:12px;color:var(--mute);width:100%}
+.site-foot a,.store-note a{color:inherit}
+.store-note{display:flex;flex-direction:column;align-items:center;gap:4px;margin:12px 0;font-weight:700}
+.store-note small{font-weight:400;color:var(--mute)}

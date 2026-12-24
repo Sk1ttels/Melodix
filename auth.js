@@ -27,14 +27,26 @@
     open(user ? nameOf() : "Акаунт");
     if (!db) return notReady();
     if (user) {
-      return box.append(mk("p", `Очки: ${score}`), mk("button", "Вийти", "btn secondary full-width", async () => {
+      const en = () => uiLang === "en";
+      const note = mk("p");
+      const remove = mk("button", en() ? "Delete account" : "Видалити акаунт", "btn secondary full-width", async () => {
+        if (!confirm(en() ? "Delete the account and results for good?" : "Видалити акаунт і результати назавжди?")) return;
+        const { error } = await db.rpc("delete_me");
+        if (error) return (note.textContent = en() ? "Could not delete the account." : "Не вдалося видалити акаунт.");
+        await db.auth.signOut({ scope: "local" });
+        localStorage.setItem("melodix_score", 0);
+        localStorage.setItem("melodix_streak", 0);
+        location.reload();
+      });
+      box.append(mk("p", `Очки: ${score}`), mk("button", "Вийти", "btn secondary full-width", async () => {
         await save();
         await db.auth.signOut();
         // local progress belongs to the account that just left
         localStorage.setItem("melodix_score", 0);
         localStorage.setItem("melodix_streak", 0);
         location.reload();
-      }));
+      }), remove, note);
+      return;
     }
     const input = (type, placeholder) => Object.assign(mk("input", "", "field"), { type, placeholder });
     const name = input("text", "Нік (тільки для реєстрації)"), email = input("email", "Email"), pass = input("password", "Пароль (від 6 символів)");

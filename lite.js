@@ -62,8 +62,8 @@
         });
         card?.classList.add(ok ? "right" : "bad");
         info.lastChild.textContent = `${points} ${L("очок", "points")}`;
-        area.append(mk("p", `${ok ? "✅ +" + gain : "❌"}  ${label(tr)}`), mk("button", L("Далі →", "Next →"), "btn primary full-width", next));
-        area.lastChild.scrollIntoView({ block: "nearest" });
+        area.append(mk("p", `${ok ? "✅ +" + gain : "❌"}  ${label(tr)}`), mk("button", L("Далі →", "Next →"), "btn primary full-width", next), window.storeNote(tr));
+        area.lastChild.previousSibling.scrollIntoView({ block: "nearest" });
       };
       shuffle([tr, ...wrong]).forEach((option) => {
         const card = mk("button", "", "song", () => answer(label(option), card));

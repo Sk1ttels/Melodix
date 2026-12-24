@@ -30,6 +30,9 @@
     const nav = grid("hnav", mk("strong", "MELODIX"));
     [["main", "Головна", "Home"], ["solo", "Соло", "Solo"], ["countries", "Країни", "Countries"], ["friends", "З друзями", "Friends"]].forEach(([key, uk, en]) =>
       nav.append(mk("button", L(uk, en), key === tab ? "on" : "", () => { tab = key; redraw(); })));
+    // sign in / registration lives in auth.js, this button only opens it
+    const account = () => [...document.querySelectorAll(".header-right button")].find((b) => b.textContent.startsWith("👤"));
+    nav.append(mk("button", account()?.textContent || "👤 Увійти", "", leave(() => account().click())));
     nav.append(mk("button", uiLang === "en" ? "UK" : "EN", "", () => { document.querySelector(`.ui-lang-btn[data-lang="${uiLang === "en" ? "uk" : "en"}"]`).click(); redraw(); }));
 
     const body = mk("div", "", "hbody");

@@ -10,3 +10,10 @@ create policy "insert own" on public.scores for insert with check (auth.uid() = 
 create policy "update own" on public.scores for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
 grant select on public.scores to anon, authenticated;
 grant insert, update on public.scores to authenticated;
+
+-- самостійне видалення акаунта (рядок у scores видаляється разом із ним)
+create or replace function public.delete_me() returns void
+  language sql security definer set search_path = ''
+  as $$ delete from auth.users where id = auth.uid() $$;
+revoke execute on function public.delete_me() from public, anon;
+grant execute on function public.delete_me() to authenticated;
