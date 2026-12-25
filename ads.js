@@ -1,4 +1,4 @@
-// Місця для реклами по боках (160×600). Код банера вставляється в reklama-left.html і reklama-right.html
+// Реклама: на широкому екрані два банери по боках, на телефоні й вузькому екрані один у головному меню (160×300, reklama-right.html). Код банера вставляється в reklama-left.html і reklama-right.html
 (() => {
   if (window.inTelegram) return;
   // тільки там, де банери справді вміщаються: прихована реклама порушує правила рекламних мереж
@@ -13,6 +13,14 @@
     html.with-rails:not(.focus) .app{max-width:min(1240px,calc(100% - 320px))}
     html.with-rails .home>*{max-width:min(1100px,calc(100% - 340px))}
     html.with-rails .app>.card{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .home>.phone-ad{order:2;margin:18px auto;text-align:center}
+    .home:has(>.phone-ad)>.site-foot{order:4}
+    .phone-ad small{display:block;margin-bottom:4px;color:var(--mute);font-size:11px}
+    .phone-ad iframe{display:block;width:160px;height:300px;margin:0 auto;border:0;color-scheme:normal}
+    /* на головній банер стоїть одразу після щоденної гри та новин */
+    .home:has(>.phone-ad)>.hbody:has(.hero){display:contents}
+    .home:has(>.phone-ad)>.hbody:has(.hero)>*{order:3;width:100%;max-width:1100px;margin-left:auto;margin-right:auto;flex:none}
+    .home:has(>.phone-ad)>.hbody:has(.hero)>.top{order:1}
     @media(max-width:1599px){
       html.with-rails #guess-input::placeholder{font-size:14px}
       html.with-rails .app .action-buttons{flex-wrap:wrap}
@@ -24,7 +32,14 @@
     rail.className = `rail ${side}`;
     return { side, rail };
   });
-  const label = () => rails.forEach(({ rail }) => rail.firstChild && (rail.firstChild.textContent = uiLang === "en" ? "Advertisement" : "Реклама"));
+  const home = document.querySelector(".home");
+  const phone = mk("aside", "", "phone-ad");
+  // меню перемальовується через replaceChildren: лишаємо банер на місці, щоб він не вантажився щоразу заново
+  home.replaceChildren = (...kids) => {
+    [...home.childNodes].forEach((n) => n !== phone && n.remove());
+    home.prepend(...kids);
+  };
+  const label = () => [phone, ...rails.map((r) => r.rail)].forEach((ad) => ad.firstChild && (ad.firstChild.textContent = uiLang === "en" ? "Advertisement" : "Реклама"));
   const place = () => {
     document.documentElement.classList.toggle("with-rails", wide.matches);
     rails.forEach(({ side, rail }) => {
@@ -35,6 +50,11 @@
       rail.replaceChildren(mk("small", ""), frame);
       document.body.append(rail);
     });
+    if (wide.matches) phone.remove();
+    else if (!phone.isConnected) {
+      phone.replaceChildren(mk("small", ""), Object.assign(document.createElement("iframe"), { src: "reklama-right.html", title: "Реклама", scrolling: "no" }));
+      home.append(phone);
+    }
     label();
   };
   wide.addEventListener("change", place);
