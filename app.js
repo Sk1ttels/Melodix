@@ -193,16 +193,8 @@ function applyUILanguage() {
 }
 
 async function initCatalog() {
-  try {
-    const res = await fetch("./data/tracks.json", { cache: "no-store" });
-    if (res.ok) {
-      const data = await res.json();
-      if (Array.isArray(data) && data.length > 0) {
-        tracksCatalog = data;
-        return;
-      }
-    }
-  } catch (_) {}
+  // решта скриптів доповнює каталог, тож чекаємо, доки вони виконаються
+  if (document.readyState === "loading") await new Promise((done) => document.addEventListener("DOMContentLoaded", done, { once: true }));
   tracksCatalog = FALLBACK_TRACKS;
 }
 

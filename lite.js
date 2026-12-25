@@ -22,6 +22,7 @@
         if (me !== game) return;
       }
       if (!tr) {
+        if (n) window.hit?.("lite");
         area.replaceChildren(mk("h2", n ? L(`Гра закінчена: ${points} з ${n * 3}`, `Game over: ${points} of ${n * 3}`) : L("Не вдалося завантажити треки", "Could not load tracks")),
           mk("button", L("Грати ще", "Play again"), "btn primary full-width", () => window.liteGame(id, count)));
         if (n) area.append(window.linkTools.result(L(`Melodix Лайт: ${points} з ${n * 3}`, `Melodix Lite: ${points} of ${n * 3}`)));

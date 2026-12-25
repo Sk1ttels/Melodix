@@ -77,6 +77,7 @@
         window.tgStars(Math.ceil(points / 2));
         s.results.push(points);
         s.i++;
+        if (s.i === 5) window.hit?.("daily");
         s.tries = [];
         save();
         draw();
