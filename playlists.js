@@ -13,7 +13,7 @@
     const tiles = mk("div", "", "tiles-row");
     LISTS.forEach((id) => {
       const card = mk("button", "", "tile", () => details(id));
-      card.append(mk("b", t().modes[id]), mk("span", `${listPool(id).length} ${L("треків", "tracks")}`));
+      card.append(mk("b", t().modes[id]), mk("span", trackCount(listPool(id).length)));
       tiles.append(card);
     });
     section.replaceChildren(mk("h2", L("Плейлисти", "Playlists")), tiles);
@@ -32,6 +32,7 @@
       counts.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b === e.target));
     })));
     box.append(mk("p", L("Кількість треків і формат гри:", "Number of tracks and game format:")), counts);
+    box.append(window.linkTools.buttons(() => listPool(id)));
     FORMATS.forEach(([key, uk, en, duk, den]) => {
       const row = mk("button", "", "lang-btn full-width format", () => (key === "battle" ? battle(id) : key === "pick" ? window.liteGame(id, count) : run(id, key, count)));
       row.append(mk("b", L(uk, en)), mk("small", L(duk, den)));

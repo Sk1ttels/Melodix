@@ -7,7 +7,7 @@
   function menu() {
     buzz = null;
     open("Вечірка");
-    box.append(mk("p", "Скільки гравців? Хто перший набере 5, той переміг."));
+    box.append(...window.linkTools.party(tracksCatalog), mk("h3", "За одним екраном"), mk("p", "Скільки гравців? Хто перший набере 5, той переміг."));
     [2, 3, 4].forEach((n) => box.append(mk("button", `${n} гравці`, "btn secondary full-width", () => start(n))));
   }
 

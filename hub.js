@@ -2,6 +2,7 @@
   const L = (uk, en) => (uiLang === "en" ? en : uk);
   const IDS = ["lite", "classic", "pop", "rock", "rap", "new", "ua", "asia", "latin", "world"];
   const NEWS = [
+    ["⚔️ Виклич друга", "⚔️ Challenge a friend", "Посилання на дуель і паті з будь-якого плейлиста.", "Duel and party links from any playlist."],
     ["🎄 Зимовий Melodix", "🎄 Winter Melodix", "Нова головна, сніг і таблиця рекордів.", "New home screen, snow and records."],
     ["✨ Режим Лайт", "✨ Lite mode", "20 секунд і чотири картки з обкладинками.", "20 seconds and four cover cards."],
     ["⏪ Реверс", "⏪ Reverse", "Обери плейлист і впізнай трек задом наперед.", "Pick a playlist and name the track backwards."],
@@ -59,7 +60,7 @@
 
       const lists = grid("shelfrow", ...IDS.map((id, i) => {
         const pool = listPool(id), cover = pool.filter((x) => x.cover);
-        const tile = card("", t().modes[id], `${pool.length} ${L("треків", "tracks")}`, leave(() => document.querySelectorAll(".tile")[i].click()), "list");
+        const tile = card("", t().modes[id], trackCount(pool.length), leave(() => document.querySelectorAll(".tile")[i].click()), "list");
         if (cover.length) tile.style.setProperty("--cover", `url("${cover[(i * 7) % cover.length].cover}")`);
         return tile;
       }));

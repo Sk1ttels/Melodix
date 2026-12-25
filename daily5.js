@@ -42,9 +42,10 @@
       player.pause();
       draw();
       if (s.i >= 5) {
+        rows.hidden = true;
         const squares = s.results.map((p) => (p ? "🟩" : "🟥")).join("");
         return panel.replaceChildren(mk("h2", L(`Підсумок: ${total()} з 30`, `Score: ${total()} of 30`)), mk("p", squares), mk("p", s.date === real() ? L("Нові треки завтра.", "New tracks tomorrow.") : L("Обери інший день на головній.", "Pick another day on the home screen.")),
-          mk("button", L("Поділитися", "Share"), "btn primary full-width", () => navigator.clipboard.writeText(`Melodix ${s.date}: ${total()}/30 ${squares}\n${location.href.split("#")[0]}`)));
+          window.linkTools.result(`Melodix ${s.date}: ${total()}/30 ${squares}`));
       }
       panel.replaceChildren(mk("p", L("Завантаження...", "Loading...")));
       let tr = null;

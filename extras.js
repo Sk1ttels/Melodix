@@ -3,6 +3,8 @@ const store = (k, v) => v === undefined ? JSON.parse(localStorage.getItem("mx_" 
 const mk = (tag, text, cls, onclick) => Object.assign(document.createElement(tag), { textContent: text || "", className: cls || "", onclick: onclick || null });
 const shuffle = (a) => a.map((v) => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
 const label = (tr) => `${tr.artist} — ${tr.title}`;
+// 1 трек, 2 треки, 5 треків
+const trackCount = (n) => (uiLang === "en" ? `${n} tracks` : `${n} ${{ one: "трек", few: "треки" }[new Intl.PluralRules("uk").select(n)] || "треків"}`);
 
 const dlg = mk("dialog"), box = mk("div");
 dlg.append(box, mk("button", "Закрити", "btn secondary full-width", () => dlg.close()));
@@ -59,8 +61,7 @@ async function play(type, seeds, rival) {
       unlock("duel");
       const bytes = new TextEncoder().encode(JSON.stringify({ t: used, s: points }));
       const link = location.href.split("#")[0] + "#duel=" + btoa(String.fromCharCode(...bytes));
-      const field = Object.assign(mk("input", "", "field"), { value: link, readOnly: true, onfocus: (e) => e.target.select() });
-      area.append(mk("p", "Надішли це посилання другу:"), field);
+      area.append(mk("p", "Надішли це посилання другу:"), window.linkTools.link(link, "Виклик на дуель у Melodix!"));
     }
   };
   const next = async () => {
@@ -110,13 +111,14 @@ function joinDuel(text) {
     const data = JSON.parse(new TextDecoder().decode(Uint8Array.from(raw, (c) => c.charCodeAt(0))));
     const seeds = data.t.map(([artist, title]) => ({ artist, title, query: `${artist} ${title}` }));
     open("Виклик на дуель");
-    box.append(mk("p", `Суперник набрав ${data.s}`), mk("button", "Почати", "btn primary full-width", () => play("duel", seeds, Number(data.s))));
+    box.append(mk("p", data.s == null ? "Тебе викликають: вгадай ті самі треки" : `Суперник набрав ${data.s}`), mk("button", "Почати", "btn primary full-width", () => play("duel", seeds, data.s == null ? null : Number(data.s))));
   } catch (_) { alert("Посилання пошкоджене"); }
 }
+window.playDuel = (seeds) => play("duel", seeds);
 function duelMenu() {
   open("Дуель");
   const field = Object.assign(mk("input", "", "field"), { placeholder: "Встав посилання друга" });
-  box.append(mk("button", "Створити виклик", "btn primary full-width", () => play("duel")), field, mk("button", "Прийняти", "btn secondary full-width", () => joinDuel(field.value)));
+  box.append(...window.linkTools.duel(tracksCatalog), field, mk("button", "Прийняти", "btn secondary full-width", () => joinDuel(field.value)));
 }
 
 // Own playlist

@@ -2,6 +2,9 @@
   // one "Українська|English" pair per line
   const D = new Map(`Ігри|Games
 ← Назад|← Back
+Тебе викликають: вгадай ті самі треки|You are challenged: guess the same tracks
+За одним екраном|On one screen
+Зрозуміло, граємо|Got it, let’s play
 Назад|Back
 Усі функції|All features
 Простий режим|Simple mode
