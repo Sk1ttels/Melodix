@@ -3,4 +3,6 @@ main{max-width:720px;margin:0 auto;padding:24px 18px 60px}
 a{color:#ffb22c}
 h1{font-size:28px;line-height:1.25}h2{font-size:20px;margin-top:28px}
 .logo{font-weight:800;font-size:22px;text-decoration:none;color:#fbeedb}.logo span{color:#ffb22c}
+.logo{display:block;text-align:center}h1,h2{text-align:center}
 hr{border:0;border-top:1px solid #5a3d37;margin:36px 0}
+main>p:last-child{text-align:center}

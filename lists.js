@@ -12,7 +12,9 @@
     ["pop", "🎤 Поп", "🎤 Pop", (t) => pop(t) || has(t, /pop|поп/i)],
     ["rock", "🎸 Рок", "🎸 Rock", (t) => rock(t) || has(t, /rock|metal|alternative|рок/i)],
     ["rap", "🔊 Реп", "🔊 Rap", (t) => rap(t) || has(t, /hip.?hop|rap|реп/i)],
-    ["new", "🆕 Новинки", "🆕 New", (t) => Number(t.year) >= 2024],
+    ["chart", "📈 У чартах", "📈 Charts", () => false],   // ці три наповнює live.js
+    ["new", "🆕 Новинки", "🆕 New", () => false],
+    ["tiktok", "🎵 TikTok", "🎵 TikTok", () => false],
   ];
   // names for the app's own labels, in both languages
   const lang = uiLang;
@@ -30,7 +32,10 @@
   const bar = mk("div", "", "lists");
   const mark = () => bar.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.list === currentMode));
   LISTS.forEach(([id]) => {
-    const choose = () => { currentMode = id; playType = "endless"; applyUILanguage(); loadNewRound(); mark(); };
+    const choose = () => {
+      if (window.live?.pending(id)) return window.live.wait(id, () => { dlg.close(); choose(); });
+      currentMode = id; playType = "endless"; applyUILanguage(); loadNewRound(); mark();
+    };
     // a hidden mode button keeps the genre menu in step
     const hidden = mk("button", t().modes[id], "mode-btn", choose);
     hidden.dataset.mode = id;

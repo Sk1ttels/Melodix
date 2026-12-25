@@ -9,7 +9,7 @@
   const help = () => {
     open("Як грати");
     ["1. Натисни ▶ і послухай уривок.", "2. Напиши назву треку та вибери його з підказок.", "3. Не впізнав? Тисни «Пропустити», щоб почути довше.", "Є 6 спроб. Що раніше вгадаєш, то більше очок.", "На комп’ютері: пробіл вмикає трек, Enter відповідає."].forEach((line) => box.append(mk("p", line)));
-    box.append(mk("button", "▶ Зрозуміло, граємо", "btn primary full-width", () => dlg.close()));
+    box.append(mk("button", "▶ Зрозуміло, граємо", "btn primary full-width mid", () => dlg.close()));
   };
   document.querySelector(".header-right").prepend(mk("button", "❓", "stats", help));
   if (!store("seenHelp") && !dlg.open) { help(); store("seenHelp", true); }

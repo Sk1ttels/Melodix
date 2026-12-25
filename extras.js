@@ -43,7 +43,7 @@ finishRound = (won) => {
 function showBadges() {
   open("Досягнення");
   const got = store("badges") || [];
-  Object.entries(BADGES).forEach(([id, name]) => box.append(mk("p", (got.includes(id) ? "🏅 " : "🔒 ") + name)));
+  Object.entries(BADGES).forEach(([id, name]) => box.append(mk("p", (got.includes(id) ? "🏅 " : "🔒 ") + name, "mid")));
 }
 
 // Games: blitz, year, duel
@@ -121,38 +121,13 @@ function duelMenu() {
   box.append(...window.linkTools.duel(tracksCatalog), field, mk("button", "Прийняти", "btn secondary full-width", () => joinDuel(field.value)));
 }
 
-// Own playlist
-let baseCatalog = null;
-function applyPlaylist() {
-  const saved = store("playlist");
-  if (!saved?.length) return;
-  baseCatalog = baseCatalog || tracksCatalog;
-  tracksCatalog = saved;
-  playType = "endless";
-  applyUILanguage();
-}
+// guess_lang uses every built-in track that has a known language
 const prevPool = getPoolByMode;
-getPoolByMode = (mode) => mode === "guess_lang" ? [...(baseCatalog || tracksCatalog), ...FALLBACK_TRACKS].filter((t) => LANGUAGES_LIST.includes(t.language)) : prevPool(mode);
-function playlistMenu() {
-  open("Свій плейлист");
-  const field = Object.assign(mk("input", "", "field"), { placeholder: "Виконавці через кому" });
-  const status = mk("p");
-  box.append(field, mk("button", "Зібрати", "btn primary full-width", async () => {
-    status.textContent = "Шукаю...";
-    const found = [];
-    for (const name of field.value.split(",").map((s) => s.trim()).filter(Boolean)) {
-      const url = `https://itunes.apple.com/search?term=${encodeURIComponent(name)}&entity=song&attribute=artistTerm&limit=15`;
-      const data = await fetch(url).then((r) => r.json()).catch(() => jsonp(url)).catch(() => null);
-      (data?.results || []).filter((x) => x.previewUrl).forEach((x) => found.push({ id: "pl_" + x.trackId, title: x.trackName, artist: x.artistName, previewUrl: x.previewUrl, cover: (x.artworkUrl100 || "").replace("100x100", "400x400"), year: (x.releaseDate || "").slice(0, 4), genre: x.primaryGenreName, categories: [] }));
-    }
-    if (found.length < 4) return (status.textContent = "Замало треків. Спробуй інших виконавців.");
-    store("playlist", found); applyPlaylist(); dlg.close(); loadNewRound();
-  }), mk("button", "Повернути стандартні треки", "btn secondary full-width", () => { store("playlist", []); location.reload(); }), status);
-}
+getPoolByMode = (mode) => mode === "guess_lang" ? [...tracksCatalog, ...FALLBACK_TRACKS].filter((t) => LANGUAGES_LIST.includes(t.language)) : prevPool(mode);
 
 // Toolbar and paid hint
 const bar = mk("nav", "", "modes");
-[["⚡ Бліц", () => play("blitz")], ["📆 Рік", () => play("year")], ["⚔️ Дуель", duelMenu], ["🎧 Плейлист", playlistMenu], ["🏅 Досягнення", showBadges]].forEach(([name, fn]) => bar.append(mk("button", name, "mode-btn", fn)));
+[["⚡ Бліц", () => play("blitz")], ["📆 Рік", () => play("year")], ["⚔️ Дуель", duelMenu], ["🎧 Плейлист", null] /* menu lives in myplaylist.js */, ["🏅 Досягнення", showBadges]].forEach(([name, fn]) => bar.append(mk("button", name, "mode-btn", fn)));
 document.querySelector(".card").before(bar);
 const hintOut = mk("p", "", "status-text");
 const hintBtn = mk("button", "💡 Підказка (−100)", "mode-btn", () => {

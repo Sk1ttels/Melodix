@@ -1,7 +1,8 @@
 (() => {
   const L = (uk, en) => (uiLang === "en" ? en : uk);
-  const IDS = ["lite", "classic", "pop", "rock", "rap", "new", "ua", "asia", "latin", "world"];
+  const IDS = ["lite", "classic", "pop", "rock", "rap", "ua", "asia", "latin", "world"];
   const NEWS = [
+    ["📈 Чарти й TikTok", "📈 Charts and TikTok", "Топ iTunes, свіжі релізи та хіти TikTok 2026.", "iTunes top songs, fresh releases and TikTok hits of 2026."],
     ["⚔️ Виклич друга", "⚔️ Challenge a friend", "Посилання на дуель і паті з будь-якого плейлиста.", "Duel and party links from any playlist."],
     ["🎄 Зимовий Melodix", "🎄 Winter Melodix", "Нова головна, сніг і таблиця рекордів.", "New home screen, snow and records."],
     ["✨ Режим Лайт", "✨ Lite mode", "20 секунд і чотири картки з обкладинками.", "20 seconds and four cover cards."],
@@ -28,7 +29,9 @@
     };
     const grid = (cls, ...kids) => { const g = mk("div", "", cls); g.append(...kids); return g; };
 
-    const nav = grid("hnav", mk("strong", "MELODIX"));
+    const logo = mk("strong", "MELO");
+    logo.append(mk("span", "DIX"));
+    const nav = grid("hnav", logo);
     [["main", "Головна", "Home"], ["solo", "Соло", "Solo"], ["countries", "Країни", "Countries"], ["friends", "З друзями", "Friends"]].forEach(([key, uk, en]) =>
       nav.append(mk("button", L(uk, en), key === tab ? "on" : "", () => { tab = key; redraw(); })));
     // sign in / registration lives in auth.js, this button only opens it
@@ -60,7 +63,7 @@
 
       const lists = grid("shelfrow", ...IDS.map((id, i) => {
         const pool = listPool(id), cover = pool.filter((x) => x.cover);
-        const tile = card("", t().modes[id], trackCount(pool.length), leave(() => document.querySelectorAll(".tile")[i].click()), "list");
+        const tile = card("", t().modes[id], trackCount(pool.length), leave(() => window.playlistDetails(id)), "list");
         if (cover.length) tile.style.setProperty("--cover", `url("${cover[(i * 7) % cover.length].cover}")`);
         return tile;
       }));
@@ -82,7 +85,13 @@
         b.append(mk("b", String(d.getDate())), mk("small", done ? `${points}/30` : d.toLocaleDateString(uiLang === "en" ? "en" : "uk", { month: "short" })));
         return b;
       }));
-      body.append(grid("top", hero, paper), section(L("Минулі дні", "Past days"), past), section(L("Плейлисти", "Playlists"), lists),
+      const hot = grid("hot", ...window.live.ids.map((id) => {
+        const tile = card("", t().modes[id], window.live.text(id), leave(() => window.playlistDetails(id)), "list");
+        tile.dataset.live = id;
+        return tile;
+      }));
+
+      body.append(grid("top", hero, paper), section(L("🔥 Зараз популярне", "🔥 Popular now"), hot), section(L("Минулі дні", "Past days"), past), section(L("Плейлисти", "Playlists"), lists),
         grid("two", section(L("Мої рекорди", "My records"), table, mk("button", L("Таблиця лідерів →", "Leaderboard →"), "wide", leave(() => [...document.querySelectorAll(".header-right button")].find((b) => b.textContent.includes("🏆")).click()))), section("", ctx.list)));
     } else if (tab === "countries") {
       window.renderCountries(body, leave);
@@ -106,6 +115,7 @@
       return f;
     }));
     home.replaceChildren(snow, nav, body);
+    window.live.refresh();
   };
 
   // a silly line after every round

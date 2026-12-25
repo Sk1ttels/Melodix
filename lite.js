@@ -96,8 +96,9 @@
   };
 
   // playlist tiles get a cover from one of their tracks
-  const paint = () => document.querySelectorAll(".tile").forEach((tile, i) => {
-    const id = ["lite", "classic", "pop", "rock", "rap", "new", "ua", "asia", "latin", "world"][i];
+  const paint = () => document.querySelectorAll(".shelf .tile").forEach((tile, i) => {
+    const id = tile.dataset.id;
+    if (window.live?.pending(id)) return;
     const withCover = listPool(id).filter((x) => x.cover);
     if (!withCover.length) return;
     tile.style.setProperty("--cover", `url("${withCover[(i * 7) % withCover.length].cover}")`);
@@ -105,4 +106,5 @@
   });
   paint();
   new MutationObserver(paint).observe(document.querySelector(".shelf"), { childList: true });
+  document.addEventListener("live", paint);
 })();

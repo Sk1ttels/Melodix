@@ -1,6 +1,8 @@
 (() => {
   dlg.classList.add("screen");
   box.classList.add("screen-body");
+  box.tabIndex = -1;
+  box.setAttribute("autofocus", "");
   const logo = mk("strong", "MELO");
   logo.append(mk("span", "DIX"));
   const bar = mk("div", "", "screen-bar");

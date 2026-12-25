@@ -449,8 +449,13 @@ guessInput.addEventListener("input", () => {
     return;
   }
 
-  const matches = tracksCatalog
-    .filter((tr) => `${tr.artist} ${tr.title}`.toLowerCase().includes(val))
+  const seen = new Set();
+  const matches = [...tracksCatalog, ...getPoolByMode(currentMode)]
+    .filter((tr) => {
+      const key = `${tr.artist} ${tr.title}`.toLowerCase();
+      return key.includes(val) && !seen.has(key) && seen.add(key);
+    })
+    .sort((a, b) => `${a.artist} ${a.title}`.localeCompare(`${b.artist} ${b.title}`))
     .slice(0, 6);
 
   if (!matches.length) {
@@ -739,6 +744,5 @@ document.addEventListener("keydown", (e) => {
   updateStatsUI();
   applyUILanguage();
   await initCatalog();
-  window.applyPlaylist?.();
   await loadNewRound();
 })();

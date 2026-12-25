@@ -1,8 +1,7 @@
 (() => {
   const L = (uk, en) => (uiLang === "en" ? en : uk);
   const saved = () => store("playlist") || [];
-  // the own playlist is a separate list now, it no longer replaces the whole catalog
-  window.applyPlaylist = () => {};
+  // the own playlist is a separate list: it plays only when started from this screen
   const pool = getPoolByMode;
   getPoolByMode = (mode) => (mode === "mine" ? saved() : pool(mode));
 
@@ -82,7 +81,15 @@
     const count = saved().length;
     if (count) {
       (t().modes.mine = L("🎧 Мій плейлист", "🎧 My playlist"));
-      box.append(mk("button", L(`▶ Грати (${count} пісень)`, `▶ Play (${count} songs)`), "btn primary full-width", () => window.playlistDetails("mine")));
+      const remove = mk("button", L("🗑 Видалити мій плейлист", "🗑 Delete my playlist"), "btn secondary full-width", () => {
+        if (!confirm(L("Видалити свій плейлист?", "Delete your playlist?"))) return;
+        store("playlist", []);
+        menu();
+      });
+      box.append(
+        mk("button", L(`▶ Грати (${count} пісень)`, `▶ Play (${count} songs)`), "btn primary full-width", () => window.playlistDetails("mine")),
+        remove,
+        mk("p", L("Твій плейлист грає лише тоді, коли запускаєш його тут. В інших режимах звичайні пісні.", "Your playlist plays only when you start it here. Other modes use the regular songs.")));
     }
     const link = Object.assign(mk("input", "", "field"), { placeholder: L("Посилання на плейлист YouTube", "YouTube playlist link") });
     const artists = Object.assign(mk("input", "", "field"), { placeholder: L("Артисти через кому", "Artists, separated by commas") });

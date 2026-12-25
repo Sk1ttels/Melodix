@@ -3,7 +3,7 @@
   let user = null;
   const login = mk("button", "👤 Увійти", "stats", account);
   document.querySelector(".header-right").prepend(mk("button", "🏆 Лідери", "stats", leaders), login);
-  const notReady = () => box.append(mk("p", "Акаунти ще не налаштовані: заповни config.js."));
+  const notReady = () => box.append(mk("p", "Акаунти ще не налаштовані: заповни config.js.", "mid"));
   const nameOf = () => user.user_metadata?.name || "Гравець";
 
   async function save() {
@@ -38,7 +38,7 @@
         localStorage.setItem("melodix_streak", 0);
         location.reload();
       });
-      box.append(mk("p", `Очки: ${score}`), mk("button", "Вийти", "btn secondary full-width", async () => {
+      box.append(mk("p", `Очки: ${score}`, "mid"), mk("button", "Вийти", "btn secondary full-width", async () => {
         await save();
         await db.auth.signOut();
         // local progress belongs to the account that just left
@@ -67,7 +67,7 @@
   async function leaders() {
     open("Таблиця лідерів");
     if (!db) return notReady();
-    const me = game, status = mk("p", "Завантаження...");
+    const me = game, status = mk("p", "Завантаження...", "mid");
     box.append(status);
     const { data, error } = await db.from("scores").select("user_id,name,score").order("score", { ascending: false }).limit(20);
     if (me !== game) return;

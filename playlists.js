@@ -1,6 +1,6 @@
 (() => {
   const L = (uk, en) => (uiLang === "en" ? en : uk);
-  const LISTS = ["lite", "classic", "pop", "rock", "rap", "new", "ua", "asia", "latin", "world"];
+  const LISTS = ["chart", "new", "tiktok", "lite", "classic", "pop", "rock", "rap", "ua", "asia", "latin", "world"];
   const FORMATS = [
     ["type", "⌨️ Класика", "⌨️ Classic", "Впиши назву треку", "Type the title"],
     ["pick", "✨ Лайт", "✨ Lite", "Обери з чотирьох варіантів", "Pick one of four"],
@@ -13,7 +13,10 @@
     const tiles = mk("div", "", "tiles-row");
     LISTS.forEach((id) => {
       const card = mk("button", "", "tile", () => details(id));
-      card.append(mk("b", t().modes[id]), mk("span", trackCount(listPool(id).length)));
+      const live = window.live?.ids.includes(id), n = mk("span", live ? window.live.count(id) : trackCount(listPool(id).length));
+      if (live) n.dataset.live = id;
+      card.append(mk("b", t().modes[id]), n);
+      card.dataset.id = id;
       tiles.append(card);
     });
     section.replaceChildren(mk("h2", L("Плейлисти", "Playlists")), tiles);
@@ -24,6 +27,7 @@
 
   window.playlistDetails = (id) => details(id);
   function details(id) {
+    if (window.live?.pending(id)) return window.live.wait(id, () => details(id));
     open(t().modes[id]);
     let count = 10;
     const counts = mk("div", "", "lists");
