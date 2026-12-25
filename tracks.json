@@ -34,17 +34,5 @@
     "previewUrl": "https://cdn.example.com/previews/jp-001.mp3",
     "snippetStartSec": 12,
     "coverUrl": "https://cdn.example.com/covers/jp-001.jpg"
-  },
-  {
-    "id": "ru-001",
-    "title": "Test Blocked Track",
-    "artist": "Example",
-    "country": "RU",
-    "lang": "ru",
-    "region": "ru",
-    "pack": "world-mix",
-    "previewUrl": "https://cdn.example.com/previews/ru-001.mp3",
-    "snippetStartSec": 10,
-    "coverUrl": "https://cdn.example.com/covers/ru-001.jpg"
   }
 ]

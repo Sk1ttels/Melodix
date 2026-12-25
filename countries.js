@@ -3,7 +3,6 @@
   const L = (uk, en) => (uiLang === "en" ? en : uk);
   const ARTISTS = {
     ua: "Океан Ельзи,KALUSH,The Hardkiss,Kazka,Бумбокс,DOROFEEVA,MONATIK,Антитіла,Jerry Heil,alyona alyona,Христина Соловій,Скрябін,YAKTAK,Артем Пивоваров,Klavdia Petrivna",
-    ru: "Кино,Zemfira,Баста,MiyaGi,Король и Шут,Ленинград,Мумий Тролль,Little Big,Monetochka,Сплин,ДДТ,Руки Вверх!,Zivert,Noize MC,Дора",
     us: "Taylor Swift,Eminem,Billie Eilish,Bruno Mars,Beyoncé,Michael Jackson,Kendrick Lamar,Ariana Grande,Linkin Park,Lana Del Rey,Post Malone,Olivia Rodrigo,Sabrina Carpenter",
     gb: "The Beatles,Queen,Adele,Ed Sheeran,Coldplay,Dua Lipa,Arctic Monkeys,Harry Styles,Oasis,David Bowie,Elton John,Muse",
     pl: "Dawid Podsiadło,sanah,Taco Hemingway,Kult,Lady Pank,Mata,Brodka,Myslovitz,Perfect,Daria Zawiałow",
@@ -25,7 +24,7 @@
     kz: "Dimash Qudaibergen,Ninety One,Jah Khalib,Скриптонит,RaiM,Kairat Nurtas,Say Mo",
   };
   const MAIN = Object.keys(ARTISTS);
-  const OTHER = "am,at,az,be,bg,bo,bw,by,ch,cl,cn,cr,cv,cy,cz,dk,do,dz,ec,ee,eg,fi,fj,ge,gh,gr,gt,hk,hn,hr,hu,id,ie,il,iq,is,jm,jo,ke,kg,kh,kw,lb,lk,lt,lu,lv,ma,md,me,mk,mn,mt,my,na,ng,ni,nl,no,np,nz,om,pa,pe,ph,pk,pt,py,qa,ro,rs,sa,sg,si,sk,sv,th,tj,tm,tn,tw,tz,ug,uy,uz,ve,vn,za,zw".split(",");
+  const OTHER = "am,at,az,be,bg,bo,bw,ch,cl,cn,cr,cv,cy,cz,dk,do,dz,ec,ee,eg,fi,fj,ge,gh,gr,gt,hk,hn,hr,hu,id,ie,il,iq,is,jm,jo,ke,kg,kh,kw,lb,lk,lt,lu,lv,ma,md,me,mk,mn,mt,my,na,ng,ni,nl,no,np,nz,om,pa,pe,ph,pk,pt,py,qa,ro,rs,sa,sg,si,sk,sv,th,tj,tm,tn,tw,tz,ug,uy,uz,ve,vn,za,zw".split(",");
   const flag = (cc) => String.fromCodePoint(...[...cc.toUpperCase()].map((c) => 127397 + c.charCodeAt()));
   const name = (cc) => new Intl.DisplayNames([uiLang === "en" ? "en" : "uk"], { type: "region" }).of(cc.toUpperCase());
 
