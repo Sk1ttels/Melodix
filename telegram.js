@@ -1,4 +1,4 @@
-// Melodix усередині Telegram (бот Ігротека): без реклами, з кнопкою «Назад», вібрацією і спільними зірками.
+// Melodix усередині Telegram (бот Ігротека): без реклами, з кнопкою «Назад», вібрацією і спільними іскрами.
 // Підключається першим у <head>, щоб рекламні скрипти бачили window.inTelegram.
 (() => {
   const BOT = "OrbitWWbot", HOME = "../orbita/";
@@ -40,12 +40,12 @@
   if (!inside) return;
   document.documentElement.classList.add("in-telegram");
   const haptic = (kind) => { if (tg?.isVersionAtLeast("6.1")) tg.HapticFeedback.notificationOccurred(kind); };
-  // зірки лежать у спільній скарбничці Ігротеки (та сама адреса сайту)
+  // іскри лежать у спільній скарбничці Ігротеки (та сама адреса сайту)
   window.tgStars = (n) => {
     haptic(n ? "success" : "error");
     if (!n) return;
     try { localStorage.setItem("orbit.stars", JSON.stringify((JSON.parse(localStorage.getItem("orbit.stars")) || 0) + n)); } catch (_) { return; }
-    const toast = Object.assign(document.createElement("div"), { className: "toast", textContent: `+${n} ★` });
+    const toast = Object.assign(document.createElement("div"), { className: "toast", textContent: `+${n} ✦` });
     (document.querySelector("dialog[open]") || document.body).append(toast);
     setTimeout(() => toast.remove(), 1600);
   };
