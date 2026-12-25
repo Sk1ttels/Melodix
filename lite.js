@@ -86,6 +86,7 @@
         seek.value = at;
         time.textContent = `0:${String(Math.floor(at)).padStart(2, "0")} / 0:15`;
         play.textContent = player.paused ? "▶" : "❚❚";
+        play.classList.toggle("on", !player.paused);
         if (player.currentTime >= 15) player.pause();
         left = Math.max(0, left - 0.1);
         draw();
