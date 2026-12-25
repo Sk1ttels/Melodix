@@ -98,6 +98,9 @@
     .screen-body input:not([type=range]){text-align:center}
     .screen-body textarea.field::placeholder{text-align:center}
     #stats-dlg h2,#st-sum{text-align:center}
+    .screen-body .hint{margin:8px 0;color:var(--mute);font-size:13px}
+    .link-help:not(:empty){margin:12px 0;padding:14px;border:1px solid var(--sun);border-radius:var(--r-panel)}
+    .link-help a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none;margin:10px 0}
 
     /* сторінка гри */
     .app>.hud{justify-content:center;gap:18px}

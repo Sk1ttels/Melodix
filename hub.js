@@ -102,7 +102,7 @@
         card("⚡", L("Бліц", "Blitz"), L("60 секунд на все", "60 seconds, go"), game_(1)),
         card("📆", L("Вгадай рік", "Guess the year"), L("Коли вийшов трек?", "When was it released?"), game_(2)),
         card("🗣️", L("Вгадай мову", "Guess the language"), L("П’ять варіантів", "Five options"), leave(() => document.querySelector('.mode-btn[data-mode="guess_lang"]').click())),
-        card("🎧", L("Свій плейлист", "Your playlist"), L("Твої виконавці", "Your artists"), game_(4)),
+        card("🎧", L("Свій плейлист", "Your playlist"), L("Посилання, файл, артисти", "Link, file, artists"), game_(4)),
         card("🏅", L("Досягнення", "Achievements"), L("Збери всі сім", "Collect all seven"), game_(5)))));
     } else {
       body.append(section(L("Гра з друзями", "Play with friends"), grid("cards4",
