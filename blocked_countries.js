@@ -127,8 +127,8 @@
     );
 
     const renderBody = () => {
-      if (typeof open === "function") {
-        open("Блокування країн");
+      if (typeof openGame === "function") {
+        openGame("Блокування країн");
       }
       const boxEl = document.querySelector("dialog > div");
       if (!boxEl) return;

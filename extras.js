@@ -12,7 +12,7 @@ document.body.append(dlg);
 const player = new Audio();
 let game = 0, clock = null;
 dlg.addEventListener("close", () => { game++; player.pause(); clearInterval(clock); });
-function open(title) {
+function openGame(title) {
   stopAudio(); audio.pause(); player.pause(); clearInterval(clock); game++;
   box.replaceChildren(mk("h2", title));
   if (!dlg.open) dlg.showModal();
@@ -41,14 +41,14 @@ finishRound = (won) => {
   if (score >= 5000) unlock("rich");
 };
 function showBadges() {
-  open("Досягнення");
+  openGame("Досягнення");
   const got = store("badges") || [];
   Object.entries(BADGES).forEach(([id, name]) => box.append(mk("p", (got.includes(id) ? "🏅 " : "🔒 ") + name, "mid")));
 }
 
 // Games: blitz, year, duel
 async function play(type, seeds, rival) {
-  open({ blitz: "Бліц", year: "Вгадай рік", duel: "Дуель" }[type]);
+  openGame({ blitz: "Бліц", year: "Вгадай рік", duel: "Дуель" }[type]);
   const me = game, queue = seeds || shuffle(tracksCatalog), used = [];
   const info = mk("p"), area = mk("div");
   box.append(info, mk("button", "▶ Ще раз", "btn secondary full-width", () => { player.currentTime = 0; player.play(); }), area);
@@ -110,13 +110,13 @@ function joinDuel(text) {
     const raw = atob(text.split("#duel=").pop().trim());
     const data = JSON.parse(new TextDecoder().decode(Uint8Array.from(raw, (c) => c.charCodeAt(0))));
     const seeds = data.t.map(([artist, title]) => ({ artist, title, query: `${artist} ${title}` }));
-    open("Виклик на дуель");
+    openGame("Виклик на дуель");
     box.append(mk("p", data.s == null ? "Тебе викликають: вгадай ті самі треки" : `Суперник набрав ${data.s}`), mk("button", "Почати", "btn primary full-width", () => play("duel", seeds, data.s == null ? null : Number(data.s))));
   } catch (_) { alert("Посилання пошкоджене"); }
 }
 window.playDuel = (seeds) => play("duel", seeds);
 function duelMenu() {
-  open("Дуель");
+  openGame("Дуель");
   const field = Object.assign(mk("input", "", "field"), { placeholder: "Встав посилання друга" });
   box.append(...window.linkTools.duel(tracksCatalog), field, mk("button", "Прийняти", "btn secondary full-width", () => joinDuel(field.value)));
 }

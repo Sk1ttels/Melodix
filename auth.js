@@ -24,7 +24,7 @@
   }
 
   function account() {
-    open(user ? nameOf() : "Акаунт");
+    openGame(user ? nameOf() : "Акаунт");
     if (!db) return notReady();
     if (user) {
       const en = () => uiLang === "en";
@@ -65,7 +65,7 @@
   }
 
   async function leaders() {
-    open("Таблиця лідерів");
+    openGame("Таблиця лідерів");
     if (!db) return notReady();
     const me = game, status = mk("p", "Завантаження...", "mid");
     box.append(status);

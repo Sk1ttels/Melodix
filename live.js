@@ -122,7 +122,7 @@
     count,
     refresh,
     async wait(id, then) {
-      open(t().modes[id]);
+      openGame(t().modes[id]);
       const status = mk("p", L("Завантажую свіжі пісні...", "Loading fresh songs..."));
       box.append(status);
       const me = game;

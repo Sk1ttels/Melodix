@@ -106,7 +106,7 @@
   }
 
   function country(cc) {
-    open(`${flag(cc)} ${name(cc)}`);
+    openGame(`${flag(cc)} ${name(cc)}`);
     const status = mk("p");
     const load = async (kind) => {
       const id = `${kind}_${cc}`, me = game;

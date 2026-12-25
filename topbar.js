@@ -49,8 +49,8 @@
   helpBtn.title = "Гарячі клавіші";
   helpBtn.textContent = "⌨️ Keys";
   helpBtn.onclick = () => {
-    if (typeof open === "function") {
-      open("Керування");
+    if (typeof openGame === "function") {
+      openGame("Керування");
       const d = document.querySelector("dialog > div");
       if (d) {
         const p = document.createElement("p");

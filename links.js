@@ -36,7 +36,7 @@
 
   function show(kind, pool) {
     if (pool.length < 4) return;
-    open(kind === "duel" ? L("⚔️ Дуель", "⚔️ Duel") : L("🎉 Паті", "🎉 Party"));
+    openGame(kind === "duel" ? L("⚔️ Дуель", "⚔️ Duel") : L("🎉 Паті", "🎉 Party"));
     box.append(...(kind === "duel" ? duel(pick(pool, 5)) : party(pick(pool, 10))));
   }
   window.linkTools = {
@@ -60,7 +60,7 @@
     let data;
     try { data = decode(link.split("#party=").pop().trim()); } catch (_) { return alert(L("Посилання пошкоджене", "The link is broken")); }
     leave();
-    open(L("🎉 Паті", "🎉 Party"));
+    openGame(L("🎉 Паті", "🎉 Party"));
     const name = Object.assign(mk("input", "", "field"), { placeholder: L("Твій нік", "Your nickname"), maxLength: 20, value: store("nick") || "" });
     box.append(name, mk("button", L("Зайти", "Join"), "btn primary full-width", () => {
       if (name.value.trim().length < 2) return name.focus();
@@ -70,7 +70,7 @@
   }
 
   function room({ r, t: tracks }, nick, link) {
-    open(L("🎉 Паті", "🎉 Party"));
+    openGame(L("🎉 Паті", "🎉 Party"));
     const me = game, table = mk("div", "", "scoreboard"), status = mk("p"), area = mk("div");
     const state = { name: nick, score: 0, n: 0 };
     const key = Math.random().toString(36).slice(2);
@@ -136,7 +136,7 @@
     if (!currentTrack) return;
     const button = mk("button", L("⚔️ Виклич друга на цей трек", "⚔️ Challenge a friend with this song"), "btn secondary full-width challenge", () => {
       const tracks = [[currentTrack.artist, currentTrack.title], ...pick(window.listPool(currentMode).filter((x) => x.title !== currentTrack.title), 4)];
-      open(L("⚔️ Дуель", "⚔️ Duel"));
+      openGame(L("⚔️ Дуель", "⚔️ Duel"));
       box.append(...duel(tracks));
     });
     resultArea.append(button);

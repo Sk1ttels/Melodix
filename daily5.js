@@ -20,7 +20,7 @@
   }
 
   async function start() {
-    open(L("5 треків дня", "Daily five"));
+    openGame(L("5 треків дня", "Daily five"));
     dlg.classList.add("day");
     const slot = key();
     let s = store(slot);

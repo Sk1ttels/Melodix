@@ -6,7 +6,7 @@
 
   window.liteGame = function (id, count) {
     stop();
-    open(t().modes[id]);
+    openGame(t().modes[id]);
     dlg.classList.add("lite");
     const me = game, pool = listPool(id), queue = shuffle(pool);
     let n = 0, points = 0;

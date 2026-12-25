@@ -71,7 +71,7 @@
   }
 
   function menu() {
-    open(L("Свій плейлист", "Your playlist"));
+    openGame(L("Свій плейлист", "Your playlist"));
     const status = mk("p", "", "import-status");
     // the message has to appear where the person is looking, not below the fold
     const say = (text) => { status.textContent = text; status.scrollIntoView({ block: "nearest" }); };

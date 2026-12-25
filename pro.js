@@ -16,7 +16,7 @@
   const modes = [...document.querySelectorAll("#modes .mode-btn")];
   select.onchange = () => modes.find((b) => b.dataset.mode === select.value).click();
   const games = mk("button", "🎮 Ігри", "wide", () => {
-    open("Ігри");
+    openGame("Ігри");
     box.append(el("tiles", ...[...document.querySelectorAll("nav.games button")].map((b) => mk("button", b.textContent, "lang-btn", () => b.click()))));
   });
   const tip = mk("p", "Порада: спочатку слухай 0.5s–2s, а підказки бери лише коли впевнений у вайбі.");

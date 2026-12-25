@@ -28,7 +28,7 @@
   window.playlistDetails = (id) => details(id);
   function details(id) {
     if (window.live?.pending(id)) return window.live.wait(id, () => details(id));
-    open(t().modes[id]);
+    openGame(t().modes[id]);
     let count = 10;
     const counts = mk("div", "", "lists");
     [5, 10, 25].forEach((n) => counts.append(mk("button", `${n}`, "chip" + (n === count ? " on" : ""), (e) => {
@@ -73,7 +73,7 @@
 
   function run(id, format, count) {
     silence();
-    open(t().modes[id]);
+    openGame(t().modes[id]);
     const me = game, queue = shuffle(listPool(id)), info = mk("p"), area = mk("div");
     let replay = () => {}, n = 0, points = 0;
     box.append(info, mk("button", L("▶ Грати ще раз", "▶ Play again"), "btn secondary full-width", () => replay()), area);

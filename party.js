@@ -6,13 +6,13 @@
 
   function menu() {
     buzz = null;
-    open("Вечірка");
+    openGame("Вечірка");
     box.append(...window.linkTools.party(tracksCatalog), mk("h3", "За одним екраном"), mk("p", "Скільки гравців? Хто перший набере 5, той переміг."));
     [2, 3, 4].forEach((n) => box.append(mk("button", `${n} гравці`, "btn secondary full-width", () => start(n))));
   }
 
   function start(count) {
-    open("Вечірка");
+    openGame("Вечірка");
     const me = game, score = Array(count).fill(0), queue = shuffle(tracksCatalog);
     const info = mk("p"), pads = mk("div", "", "lang-options"), area = mk("div");
     box.append(info, pads, area);
