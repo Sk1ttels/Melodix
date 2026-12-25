@@ -57,6 +57,7 @@
         const ok = chosen === label(tr);
         const gain = ok ? worth() : 0;
         points += gain;
+        window.tgStars(gain);
         cards.querySelectorAll("button").forEach((b) => {
           b.disabled = true;
           if (b.dataset.answer === label(tr)) b.classList.add("right");

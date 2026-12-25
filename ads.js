@@ -1,5 +1,6 @@
 // Місця для реклами по боках (160×600). Код банера вставляється в reklama-left.html і reklama-right.html
 (() => {
+  if (window.inTelegram) return;
   // тільки там, де банери справді вміщаються: прихована реклама порушує правила рекламних мереж
   const wide = matchMedia("(min-width:1440px) and (min-height:640px)");
   document.head.append(mk("style", `

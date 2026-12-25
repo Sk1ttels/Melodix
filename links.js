@@ -5,7 +5,7 @@
   const encode = (data) => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(data))));
   const decode = (text) => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(text), (c) => c.charCodeAt(0))));
   const pick = (pool, n) => shuffle(pool).slice(0, n).map((x) => [x.artist, x.title]);
-  const duelLink = (tracks) => base() + "#duel=" + encode({ t: tracks, s: null });
+  const duelLink = (tracks) => window.tgDuelLink(tracks) || base() + "#duel=" + encode({ t: tracks, s: null });
   const partyLink = (tracks) => base() + "#party=" + encode({ r: Math.random().toString(36).slice(2, 10), t: tracks });
   const seeds = (tracks) => tracks.map(([artist, title]) => ({ artist, title, query: `${artist} ${title}` }));
 
@@ -117,6 +117,7 @@
         if (done) return;
         done = true; clearInterval(clock); player.pause();
         if (ok) state.score += 100 + left * 5;
+        window.tgStars(ok ? 1 : 0);
         state.n++; publish();
         options.forEach((b) => (b.disabled = true));
         area.append(mk("p", `${ok ? "✅" : "❌"} ${label(tr)}`), mk("button", L("Далі →", "Next →"), "btn primary full-width", next));

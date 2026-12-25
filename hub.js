@@ -91,7 +91,7 @@
         return tile;
       }));
 
-      body.append(grid("top", hero, paper), section(L("🔥 Зараз популярне", "🔥 Popular now"), hot), section(L("Минулі дні", "Past days"), past), section(L("Плейлисти", "Playlists"), lists),
+      body.append(grid("top", hero, paper), ...window.tgPromo(), section(L("🔥 Зараз популярне", "🔥 Popular now"), hot), section(L("Минулі дні", "Past days"), past), section(L("Плейлисти", "Playlists"), lists),
         grid("two", section(L("Мої рекорди", "My records"), table, mk("button", L("Таблиця лідерів →", "Leaderboard →"), "wide", leave(() => [...document.querySelectorAll(".header-right button")].find((b) => b.textContent.includes("🏆")).click()))), section("", ctx.list)));
     } else if (tab === "countries") {
       window.renderCountries(body, leave);

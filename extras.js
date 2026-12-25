@@ -32,6 +32,7 @@ const prevFinish = finishRound;
 finishRound = (won) => {
   if (roundFinished) return;
   const first = attemptIndex === 0;
+  window.tgStars(won ? Math.ceil((6 - attemptIndex) / 2) : 0);
   prevFinish(won);
   const ua = won && currentTrack.categories?.includes("ua") ? (store("ua") || 0) + 1 : 0;
   store("ua", ua);
@@ -60,7 +61,7 @@ async function play(type, seeds, rival) {
     if (type === "duel") {
       unlock("duel");
       const bytes = new TextEncoder().encode(JSON.stringify({ t: used, s: points }));
-      const link = location.href.split("#")[0] + "#duel=" + btoa(String.fromCharCode(...bytes));
+      const link = window.tgDuelLink(used, points) || location.href.split("#")[0] + "#duel=" + btoa(String.fromCharCode(...bytes));
       area.append(mk("p", "Надішли це посилання другу:"), window.linkTools.link(link, "Виклик на дуель у Melodix!"));
     }
   };
@@ -80,6 +81,7 @@ async function play(type, seeds, rival) {
     const answer = (gain, note) => {
       if (!waiting) return;
       waiting = false; points += gain;
+      window.tgStars(gain ? 1 : 0);
       if (type === "blitz") { if (gain) time += 3; if (points >= 10) unlock("blitz"); }
       show();
       area.querySelectorAll("button, input").forEach((el) => (el.disabled = true));

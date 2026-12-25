@@ -74,6 +74,7 @@
       };
       const finish = (points) => {
         clearTimeout(stopTimer);
+        window.tgStars(Math.ceil(points / 2));
         s.results.push(points);
         s.i++;
         s.tries = [];

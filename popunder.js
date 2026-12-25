@@ -1,5 +1,6 @@
 // Попандер: код мережі вантажиться після першого прослуханого уривка, щоб не перехопити перше натискання ▶
 (() => {
+  if (window.inTelegram) return;
   const SRC = "https://abscloud.org/1/8af9c7cf1a745b7500014e540bd49796";
   const sounds = [audio, player];
   const load = () => {
