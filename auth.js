@@ -76,10 +76,23 @@
       }), status);
   }
 
-  async function save() {
+  // У базу йде лише зароблене (чи витрачене) з минулого збереження, тому стара вкладка або другий пристрій не затирають більших очок.
+  // base: скільки очок цього акаунта база вже знає
+  const baseOf = () => { const b = store("base"); return b?.id === user.id ? b.score : null; };
+  const setScore = (n) => { score = Math.max(0, n); localStorage.setItem("melodix_score", score); updateStatsUI(); };
+  let saving = Promise.resolve();
+  const save = () => (saving = saving.then(push).catch(console.error));
+  async function push() {
     if (!db || !user || !nickOf()) return;
-    const { error } = await db.from("scores").upsert({ user_id: user.id, name: nameOf(), score, streak });
-    if (error) console.error(error);
+    const id = user.id, { data, error } = await db.from("scores").select("score").eq("user_id", id).maybeSingle();
+    if (error || user?.id !== id) return error && console.error(error);
+    const known = data?.score ?? 0, base = baseOf();
+    setScore(base === null ? Math.max(score, known) : known + score - base);
+    store("base", { id, score: known });
+    const sent = await db.from("scores").upsert({ user_id: id, name: nameOf(), score, streak }).select("score").single();
+    if (sent.error) return console.error(sent.error);
+    // база могла обрізати завелике зростання: решта піде наступного разу
+    if (user?.id === id) store("base", { id, score: sent.data.score });
   }
   // міні-ігри відповідають часто: зберігаємо раз на 2 секунди і коли сторінку ховають
   let later = 0;
@@ -89,9 +102,10 @@
   async function load() {
     const { data } = await db.from("scores").select("name,score,streak").eq("user_id", user.id).maybeSingle();
     if (data) {
-      score = Math.max(score, data.score);
+      const base = baseOf();
+      setScore(base === null ? Math.max(score, data.score) : data.score + score - base);
+      store("base", { id: user.id, score: data.score });
       streak = Math.max(streak, data.streak);
-      localStorage.setItem("melodix_score", score);
       localStorage.setItem("melodix_streak", streak);
       updateStatsUI();
     }
@@ -112,6 +126,7 @@
         if (error) return (note.textContent = en() ? "Could not delete the account." : "Не вдалося видалити акаунт.");
         await db.auth.signOut({ scope: "local" });
         localStorage.setItem("melodix_score", 0);
+        store("base", null);
         localStorage.setItem("melodix_streak", 0);
         location.reload();
       });
@@ -121,6 +136,7 @@
         await db.auth.signOut();
         // local progress belongs to the account that just left
         localStorage.setItem("melodix_score", 0);
+        store("base", null);
         localStorage.setItem("melodix_streak", 0);
         location.reload();
       }), remove, note);
