@@ -52,7 +52,7 @@ async function play(type, seeds, rival) {
   openGame({ blitz: "Бліц", year: "Вгадай рік", duel: "Дуель" }[type]);
   const me = game, queue = seeds || shuffle(tracksCatalog), used = [];
   const info = mk("p"), area = mk("div");
-  box.append(info, mk("button", "▶ Ще раз", "btn secondary full-width", () => { player.currentTime = 0; player.play(); }), area);
+  box.append(info, mk("button", "▶ Ще раз", "btn secondary full-width", () => { player.currentTime = 0; player.play().catch(() => {}); }), area);
   let points = 0, time = 60, n = 0, waiting = false;
   const show = () => info.textContent = type === "blitz" ? `⏱ ${time} с, вгадано: ${points}` : `Трек ${n}/${Math.min(5, queue.length)}, очки: ${points}${rival != null ? `, суперник: ${rival}` : ""}`;
   const end = () => {
@@ -94,7 +94,8 @@ async function play(type, seeds, rival) {
       area.append(out, range, mk("button", "Відповісти", "btn primary full-width", () => {
         const diff = Math.abs(range.value - tr.year);
         if (!diff) unlock("year");
-        answer(Math.max(0, 100 - diff * 10), `${label(tr)}: ${tr.year}`);
+        const gain = Math.max(0, 100 - diff * 10);
+        answer(gain, `${gain ? "✅" : "❌"} ${label(tr)}: ${tr.year}`);
       }));
     } else {
       const others = shuffle([...new Set(tracksCatalog.map(label))].filter((x) => x !== label(tr))).slice(0, 3);

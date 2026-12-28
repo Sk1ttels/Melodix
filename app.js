@@ -670,11 +670,22 @@ function renderResult(won, alreadyDone) {
 
 shareBtn.addEventListener("click", () => {
   const squares = roundHistory.map((h) => (h === "win" ? "🟩" : h === "wrong" ? "🟥" : "⬜")).join("");
-  const text = `Melodix (${currentModeLabel.textContent} • ${playType.toUpperCase()})\n${squares}`;
-  navigator.clipboard.writeText(text).then(() => {
+  const text = `Melodix 🎵 ${currentModeLabel.textContent}\n${squares}\n${location.href.split("#")[0]}`;
+  const done = () => {
     shareBtn.textContent = t().copied;
     setTimeout(() => (shareBtn.textContent = t().share), 1500);
-  });
+  };
+  // вбудовані браузери часто забороняють clipboard: тоді копіюємо через приховане поле
+  const byField = () => {
+    const field = Object.assign(document.createElement("textarea"), { value: text });
+    document.body.append(field);
+    field.select();
+    const ok = document.execCommand("copy");
+    field.remove();
+    if (ok) done();
+  };
+  if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, byField);
+  else byField();
 });
 
 nextBtn.addEventListener("click", () => {

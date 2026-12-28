@@ -77,12 +77,20 @@
     beep([523, 784]);
     pop(combo > 1 ? `+${gain} XP · 🔥 x${combo}` : `+${gain} XP`);
   };
-  // очки таблиці лідерів у всіх режимах, крім класики (там їх рахує app.js): «✅ +3» дає 300, просто «✅» дає 100
+  // очки, серія й статистика в усіх режимах, крім класики (там їх рахує app.js): «✅ +3» дає 300, просто «✅» дає 100
   const earn = (text) => {
-    if (!text.startsWith("✅")) return;
-    score += Math.min(6, Number(text.match(/^✅ \+(\d+)/)?.[1]) || 1) * 100;
+    const won = text.startsWith("✅"), stats = getStats();
+    if (won) score += Math.min(6, Number(text.match(/^✅ \+(\d+)/)?.[1]) || 1) * 100;
+    streak = won ? streak + 1 : 0;
+    stats.played++;
+    if (won) stats.won++;
+    stats.best = Math.max(stats.best, streak);
     localStorage.setItem("melodix_score", score);
+    localStorage.setItem("melodix_streak", streak);
+    localStorage.setItem("melodix_stats", JSON.stringify(stats));
     updateStatsUI();
+    if (streak >= 5) unlock("streak");
+    if (score >= 5000) unlock("rich");
     window.saveScore?.();
   };
   const finish = finishRound;

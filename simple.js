@@ -17,10 +17,4 @@
     const s = Math.floor((midnight - now) / 1000);
     countdown.textContent = playType === "daily" && roundFinished ? `Новий трек дня через ${[s / 3600, (s / 60) % 60, s % 60].map((v) => String(Math.floor(v)).padStart(2, "0")).join(":")}` : "";
   }, 1000);
-
-  // shared result includes the link to the site
-  shareBtn.addEventListener("click", () => {
-    const squares = roundHistory.map((h) => (h === "win" ? "🟩" : h === "wrong" ? "🟥" : "⬜")).join("");
-    navigator.clipboard.writeText(`Melodix 🎵 ${squares}\n${location.href.split("#")[0]}`);
-  });
 })();
