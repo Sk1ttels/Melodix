@@ -25,8 +25,8 @@
 Лід|Ice
 Порада: спочатку слухай 0.5s–2s, а підказки бери лише коли впевнений у вайбі.|Tip: listen to 0.5s–2s first and take hints only when you feel the vibe.
 Stage Pulse: синхронізація з плеєром|Stage Pulse: synced with the player
-Живі шпалери з караоке та голосовий асистент на ПК — скоро у каталозі.|Live karaoke wallpapers and a PC voice assistant, coming soon.
-Відкрити досягнення|Open achievements
+Текст пісні зі Spotify просто на робочому столі.|Lyrics from Spotify right on your desktop.
+Подивитися шпалери|See the wallpaper
 Закрити|Close
 Звичайний звук|Normal sound
 Як грати|How to play

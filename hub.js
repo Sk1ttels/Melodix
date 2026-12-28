@@ -9,6 +9,16 @@
     ["⏪ Реверс", "⏪ Reverse", "Обери плейлист і впізнай трек задом наперед.", "Pick a playlist and name the track backwards."],
     ["🎯 5 треків дня", "🎯 Daily five", "Щодня нові треки, максимум 30 очок.", "New tracks daily, 30 points max."],
   ];
+  // програма для комп’ютера, тож на вузьких екранах і в Telegram картки немає
+  const desktop = matchMedia("(min-width:900px)");
+  document.head.append(mk("style", ".wall-promo{background:#3a1f4d;color:#fff}.wall-promo:hover{background:#4a2962}"));
+  const wallpaper = () => {
+    if (window.inTelegram || !desktop.matches) return [];
+    const a = Object.assign(mk("a", "", "tg-promo wall-promo"), { href: "wallpaper.html", target: "_blank", rel: "noopener" }), text = mk("span");
+    text.append(mk("b", L("Живі шпалери з караоке", "Live karaoke wallpaper")), mk("small", L("Текст пісні зі Spotify просто на робочому столі", "Lyrics from Spotify right on your desktop")));
+    a.append(text, L("Подивитися →", "Take a look →"));
+    return [a];
+  };
   let tab = "main", news = 0, clock = null;
 
   window.renderHub = (home, ctx) => {
@@ -91,7 +101,7 @@
         return tile;
       }));
 
-      body.append(grid("top", hero, paper), ...window.tgPromo(), section(L("🔥 Зараз популярне", "🔥 Popular now"), hot), section(L("Минулі дні", "Past days"), past), section(L("Плейлисти", "Playlists"), lists),
+      body.append(grid("top", hero, paper), ...window.tgPromo(), ...wallpaper(), section(L("🔥 Зараз популярне", "🔥 Popular now"), hot), section(L("Минулі дні", "Past days"), past), section(L("Плейлисти", "Playlists"), lists),
         grid("two", section(L("Мої рекорди", "My records"), table, mk("button", L("Таблиця лідерів →", "Leaderboard →"), "wide", leave(() => [...document.querySelectorAll(".header-right button")].find((b) => b.textContent.includes("🏆")).click()))), section("", ctx.list)));
     } else if (tab === "countries") {
       window.renderCountries(body, leave);

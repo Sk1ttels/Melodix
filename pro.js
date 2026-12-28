@@ -24,7 +24,7 @@
   const progress = mk("p"), meter = document.createElement("progress"), catalog = mk("p", "", "catalog");
   meter.max = 6;
   const pulse = el("panel pulse", mk("span", "Stage Pulse: синхронізація з плеєром"), mk("b", "•••••"));
-  const promo = el("panel promo", mk("button", "×", "x", () => promo.remove()), mk("em", "PROMO"), mk("h3", "SpotifyWallpaper & J.A.R.V.I.S."), mk("p", "Живі шпалери з караоке та голосовий асистент на ПК — скоро у каталозі."), mk("button", "Відкрити досягнення", "wide", game_("Досягнення")));
+  const promo = el("panel promo", mk("button", "×", "x", () => promo.remove()), mk("em", "PROMO"), mk("h3", "Melodix Wallpaper"), mk("p", "Текст пісні зі Spotify просто на робочому столі."), mk("button", "Подивитися шпалери", "wide", () => window.open("wallpaper.html", "_blank", "noopener")));
   q(".header").after(el("side", q(".play-types"), select, games, el("panel", tip, quick, progress, meter, catalog), pulse, promo));
 
   // status badge in the round header

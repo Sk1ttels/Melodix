@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Melodix Wallpaper — живі шпалери з караоке</title>
+  <meta name="description" content="Безкоштовні живі шпалери для Windows, macOS і Linux: текст пісні зі Spotify, обкладинка, візуалізатор, годинник і погода.">
+  <meta property="og:title" content="Melodix Wallpaper — живі шпалери з караоке">
+  <meta property="og:description" content="Текст пісні зі Spotify просто на робочому столі. Windows, macOS, Linux.">
+  <meta property="og:url" content="https://sk1ttels.github.io/Melodix/wallpaper.html">
+  <meta property="og:image" content="https://sk1ttels.github.io/Melodix/wallpaper.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="page.css?v=16">
+  <!-- На цій сторінці навмисно немає реклами: поруч із завантаженням програми вона виглядає як вірус -->
+  <style>
+    main{max-width:920px}
+    main>p,main>ul{max-width:680px;margin-left:auto;margin-right:auto}
+    .lead{text-align:center;font-size:18px}
+    img{display:block;width:100%;height:auto;border-radius:16px}
+    .get{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:14px 0 12px}
+    .get a{display:flex;flex-direction:column;justify-content:center;min-height:72px;padding:10px 16px;border-radius:16px;background:#ffb22c;color:#2a1b19;font-weight:700;font-size:18px;text-align:center;text-decoration:none}
+    .get a:hover{background:#ffc45c}.get a:focus-visible{outline:3px solid #fbeedb;outline-offset:3px}
+    .get small{font-weight:400;font-size:14px}
+    .note{text-align:center;font-size:15px;color:#d9c3b4}
+  </style>
+</head>
+<body>
+<main>
+<a class="logo" href="./">MELO<span>DIX</span></a>
+<h1>Текст пісні просто на робочому столі</h1>
+<p class="lead">Melodix Wallpaper — безкоштовні живі шпалери. Увімкни трек у Spotify, і слова з’являться на екрані в такт музиці.</p>
+<img src="wallpaper.jpg" width="1600" height="900" alt="Робочий стіл із караоке-текстом пісні, обкладинкою треку, годинником і снігом">
+<h2>Завантажити</h2>
+<div class="get">
+  <a href="https://github.com/Sk1ttels/Melodix-Wallpaper/releases/latest/download/MelodixWallpaper-Windows-Setup.exe">Windows<small>10 і 11, x64</small></a>
+  <a href="https://github.com/Sk1ttels/Melodix-Wallpaper/releases/latest/download/MelodixWallpaper-macOS-AppleSilicon.dmg">macOS<small>M1 і новіші, від macOS 14</small></a>
+  <a href="https://github.com/Sk1ttels/Melodix-Wallpaper/releases/latest/download/MelodixWallpaper-macOS-Intel.dmg">macOS Intel<small>від macOS 14</small></a>
+  <a href="https://github.com/Sk1ttels/Melodix-Wallpaper/releases/latest/download/MelodixWallpaper-Linux-x86_64.AppImage">Linux<small>AppImage, x86_64</small></a>
+</div>
+<p class="note">Потрібна програма Spotify для комп’ютера. Код відкритий: <a href="https://github.com/Sk1ttels/Melodix-Wallpaper">GitHub</a>.</p>
+
+<h2>Що вміють шпалери</h2>
+<ul>
+  <li>Показують текст, обкладинку та візуалізатор звуку. На macOS для візуалізатора потрібен BlackHole.</li>
+  <li>Перемикають треки й ставлять паузу з іконки біля годинника.</li>
+  <li>Мають погоду, список справ і таймер Pomodoro.</li>
+  <li>Зупиняють малювання, коли їх закривають вікна. На Linux це працює не з усіма програмами.</li>
+</ul>
+<h2>Змінюються разом із порою року</h2>
+<img src="wallpaper-seasons.jpg" width="1600" height="900" loading="lazy" alt="Чотири вигляди шпалер: сніг, пелюстки, дощ і осіннє листя">
+
+<h2>Перший запуск</h2>
+<p>Програма не має платного цифрового підпису, тому система попередить про невідомого автора. Щоб запустити:</p>
+<ul>
+  <li><b>Windows:</b> «Докладніше» → «Усе одно запустити».</li>
+  <li><b>macOS:</b> Системні параметри → Приватність і безпека → «Все одно відкрити». Потім дозволь керування Spotify.</li>
+  <li><b>Linux:</b> зроби файл виконуваним (<code>chmod +x</code>) і запусти.</li>
+</ul>
+<h2>Які дані надсилаються</h2>
+<p>Назва треку й виконавець ідуть до lrclib.net, щоб знайти текст, а координати обраного міста — до open-meteo.com для погоди. Раз на день програма питає GitHub про нову версію, це можна вимкнути.</p>
+<p>Програма не пов’язана зі Spotify.</p>
+<hr>
+<h2 lang="en">Melodix Wallpaper (English)</h2>
+<p lang="en">Free live wallpaper for Windows, macOS and Linux that shows synced lyrics for the song playing in the Spotify desktop app, with cover art, a visualizer, clock and weather. The interface is available in English. The app is unsigned, so your system will ask you to confirm the first launch. Not affiliated with Spotify.</p>
+<hr>
+<p><a href="./">← Грати в Melodix / Play Melodix</a> · <a href="about.html">Про гру</a> · <a href="privacy.html">Конфіденційність</a></p>
+</main>
+</body>
+</html>
