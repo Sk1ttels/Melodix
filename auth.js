@@ -21,10 +21,23 @@
   let owners = new Set();
   const loadOwners = async () => {
     const { data } = await db.from("owners").select("user_id");
-    if (data) owners = new Set(data.map((r) => r.user_id));
+    if (!data) return;
+    owners = new Set(data.map((r) => r.user_id));
+    ownersReady = true;
     showName();
+    adsForOwner();
   };
   const isOwner = () => !!user && owners.has(user.id);
+  // Власник не бачить реклами. Вона вантажиться раніше за вхід, тому позначку читає index.html
+  let ownersReady = false, sessionReady = false;
+  function adsForOwner() {
+    if (!ownersReady || !sessionReady) return;
+    try {
+      if (!isOwner()) return localStorage.removeItem("mx_no_ads");
+      localStorage.setItem("mx_no_ads", "1");
+      if (!window.noAds && localStorage.getItem("mx_no_ads") === "1") location.reload(); // прибрати вже завантажену рекламу
+    } catch (_) {}
+  }
 
   const showName = () => (login.textContent = user ? `👤 ${nameOf()}${isOwner() ? " 👑" : ""}` : "👤 Увійти");
   async function siteStats() {
@@ -166,7 +179,9 @@
   db.auth.onAuthStateChange((_, session) => {
     const changed = session?.user.id !== user?.id;
     user = session?.user || null;
+    sessionReady = true;
     showName();
+    adsForOwner();
     if (user && changed) setTimeout(load, 0);
   });
   // Google міг повернути відмову замість входу

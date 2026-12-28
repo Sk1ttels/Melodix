@@ -1,6 +1,6 @@
 // Реклама: на широкому екрані два банери по боках, на телефоні й вузькому екрані один у головному меню (160×300, reklama-right.html). Код банера вставляється в reklama-left.html і reklama-right.html
 (() => {
-  if (window.inTelegram) return;
+  if (window.noAds) return; // Telegram або власник сайту
   // тільки там, де банери справді вміщаються: прихована реклама порушує правила рекламних мереж
   const wide = matchMedia("(min-width:1440px) and (min-height:640px)");
   document.head.append(mk("style", `
