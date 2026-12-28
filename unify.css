@@ -47,3 +47,8 @@ textarea.field{font:inherit;resize:vertical}.screen-body h3{margin:18px 0 8px}
 /* Вхід через Google */
 .btn.google { display: flex; align-items: center; justify-content: center; gap: 10px; background: #fff; color: #1f1f1f; border: 1px solid #747775; }
 dialog p.or { text-align: center; opacity: .7; }
+
+/* Власник сайту */
+dialog p.owner { color: #ffc93c; font-weight: 700; }
+.owner-stats { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
+.owner-stats th, .owner-stats td { padding: 6px 4px; text-align: center; border-bottom: 1px solid var(--line); }

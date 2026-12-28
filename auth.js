@@ -17,7 +17,29 @@
     fetch(SUPABASE_URL + "/auth/v1/settings", { headers: { apikey: SUPABASE_KEY } }).then((r) => r.json()).then((s) => !!s.external?.google)
       .catch(() => { google = null; return false; }));
 
-  const showName = () => (login.textContent = user ? "👤 " + nameOf() : "👤 Увійти");
+  // Власники сайту (supabase-3.sql). Тут лише вигляд: самі права перевіряє база
+  let owners = new Set();
+  const loadOwners = async () => {
+    const { data } = await db.from("owners").select("user_id");
+    if (data) owners = new Set(data.map((r) => r.user_id));
+    showName();
+  };
+  const isOwner = () => !!user && owners.has(user.id);
+
+  const showName = () => (login.textContent = user ? `👤 ${nameOf()}${isOwner() ? " 👑" : ""}` : "👤 Увійти");
+  async function siteStats() {
+    openGame(en() ? "Site statistics" : "Статистика сайту");
+    const me = game, { data, error } = await db.rpc("owner_stats");
+    if (me !== game) return;
+    if (error || !data.length) return box.append(mk("p", error ? (en() ? "Could not load the statistics." : "Не вдалося завантажити статистику.") : (en() ? "No data yet." : "Даних поки немає.")));
+    const days = {};
+    data.forEach((r) => ((days[r.day] ||= {})[r.event] = r.n));
+    const table = mk("table", "", "owner-stats");
+    const row = (cells, tag) => { const tr = mk("tr"); tr.append(...cells.map((c) => mk(tag, String(c)))); table.append(tr); };
+    row(en() ? ["Day", "Visits", "New", "Players", "Rounds"] : ["День", "Візити", "Нові", "Грали", "Раунди"], "th");
+    Object.entries(days).forEach(([day, e]) => row([day.slice(8) + "." + day.slice(5, 7), ...["visit", "new", "play", "round"].map((k) => e[k] || 0)], "td"));
+    box.append(table);
+  }
   async function setNick(nick) {
     const { data, error } = await db.auth.updateUser({ data: { nick } });
     if (error) return error;
@@ -75,6 +97,7 @@
         localStorage.setItem("melodix_streak", 0);
         location.reload();
       });
+      if (isOwner()) box.append(mk("p", en() ? "👑 Site owner" : "👑 Власник сайту", "owner"), mk("button", en() ? "📊 Site statistics" : "📊 Статистика сайту", "btn primary full-width", siteStats));
       box.append(mk("p", `Очки: ${score}`, "mid"), mk("button", en() ? "Change nickname" : "Змінити нік", "btn secondary full-width", askNick), mk("button", "Вийти", "btn secondary full-width", async () => {
         await save();
         await db.auth.signOut();
@@ -117,13 +140,29 @@
     if (!db) return notReady();
     const me = game, status = mk("p", "Завантаження...", "mid");
     box.append(status);
+    const hidden = new Set(isOwner() ? (await db.rpc("owner_hidden")).data || [] : []);
     const { data, error } = await db.from("scores").select("user_id,name,score").order("score", { ascending: false }).limit(20);
     if (me !== game) return;
     status.textContent = error ? "Не вдалося завантажити таблицю" : data.length ? "" : "Поки порожньо";
-    (data || []).forEach((r, i) => box.append(mk("p", `${["🥇", "🥈", "🥉"][i] || i + 1 + "."} ${r.name}: ${r.score}${r.user_id === user?.id ? " (ти)" : ""}`)));
+    (data || []).forEach((r, i) => {
+      const crown = owners.has(r.user_id);
+      const line = mk("p", `${["🥇", "🥈", "🥉"][i] || i + 1 + "."} ${crown ? "👑 " : ""}${r.name}: ${r.score}${r.user_id === user?.id ? (en() ? " (you)" : " (ти)") : ""}`, crown ? "owner" : "");
+      if (isOwner() && !crown) {
+        const off = hidden.has(r.user_id);
+        line.style.opacity = off ? 0.5 : 1;
+        line.append(" ", mk("button", off ? (en() ? "Show" : "Показати") : (en() ? "Hide" : "Сховати"), "chip", async (e) => {
+          e.target.disabled = true;
+          const { error } = await db.rpc("owner_hide", { target: r.user_id, hide: !off });
+          if (error) return (e.target.textContent = en() ? "Error" : "Помилка");
+          if (me === game) leaders();
+        }));
+      }
+      box.append(line);
+    });
   }
 
   if (!db) return;
+  loadOwners();
   db.auth.onAuthStateChange((_, session) => {
     const changed = session?.user.id !== user?.id;
     user = session?.user || null;
@@ -134,7 +173,7 @@
   const back = new URLSearchParams(location.hash.slice(1) || location.search);
   if (back.get("error_description")) {
     history.replaceState(null, "", location.pathname);
-    setTimeout(() => { openGame("Акаунт"); box.append(mk("p", en() ? "Google sign-in did not finish. Try again." : "Вхід через Google не завершився. Спробуй ще раз.")); }, 500);
+    setTimeout(() => { openGame("Акаунт"); box.append(mk("p", en() ? "Google sign-in did not finish. Try again." : "Вхід через Google не завершився. Спробуй ще раз."), mk("small", back.get("error_description").slice(0, 200))); }, 500);
   }
   const finish = finishRound;
   finishRound = (won) => { const fresh = !roundFinished; finish(won); if (fresh) save(); };
