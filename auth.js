@@ -81,6 +81,11 @@
     const { error } = await db.from("scores").upsert({ user_id: user.id, name: nameOf(), score, streak });
     if (error) console.error(error);
   }
+  // міні-ігри відповідають часто: зберігаємо раз на 2 секунди і коли сторінку ховають
+  let later = 0;
+  const flush = () => { if (!later) return; clearTimeout(later); later = 0; save(); };
+  window.saveScore = () => { later ||= setTimeout(flush, 2000); };
+  document.addEventListener("visibilitychange", () => { if (document.hidden) flush(); });
   async function load() {
     const { data } = await db.from("scores").select("name,score,streak").eq("user_id", user.id).maybeSingle();
     if (data) {

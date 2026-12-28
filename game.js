@@ -77,12 +77,20 @@
     beep([523, 784]);
     pop(combo > 1 ? `+${gain} XP · 🔥 x${combo}` : `+${gain} XP`);
   };
+  // очки таблиці лідерів у всіх режимах, крім класики (там їх рахує app.js): «✅ +3» дає 300, просто «✅» дає 100
+  const earn = (text) => {
+    if (!text.startsWith("✅")) return;
+    score += Math.min(6, Number(text.match(/^✅ \+(\d+)/)?.[1]) || 1) * 100;
+    localStorage.setItem("melodix_score", score);
+    updateStatsUI();
+    window.saveScore?.();
+  };
   const finish = finishRound;
   finishRound = (won) => { const fresh = !roundFinished; finish(won); if (fresh) result(won); };
   // mini-games announce answers with a tick or a cross
   new MutationObserver((list) => list.forEach((m) => m.addedNodes.forEach((n) => {
     const text = n.nodeType === 1 && n.tagName === "P" ? n.textContent : "";
-    if (/^[✅❌]/.test(text)) result(text.startsWith("✅"));
+    if (/^[✅❌]/.test(text)) { earn(text); result(text.startsWith("✅")); }
   }))).observe(dlg, { childList: true, subtree: true });
 
   const home = mk("div", "", "home");
