@@ -76,43 +76,74 @@
       }), status);
   }
 
-  // У базу йде лише зароблене (чи витрачене) з минулого збереження, тому стара вкладка або другий пристрій не затирають більших очок.
-  // base: скільки очок цього акаунта база вже знає
-  const baseOf = () => { const b = store("base"); return b?.id === user.id ? b.score : null; };
-  const setScore = (n) => { score = Math.max(0, n); localStorage.setItem("melodix_score", score); updateStatsUI(); };
+  // Черга очок (mx_owed): зароблене, якого база ще не підтвердила. { id, n, sent: { from, to } }
+  // sent записуємо до відправлення: якщо сторінку закрили раніше за відповідь, наступного разу видно, що очки вже дійшли
+  let seen = score; // скільки очок цієї вкладки вже враховано в черзі
+  const setScore = (n) => { score = seen = Math.max(0, n); localStorage.setItem("melodix_score", score); updateStatsUI(); };
+  const queue = () => { const q = store("owed"); return q?.id === user?.id ? q : null; };
+  const owe = () => {
+    const q = user && queue();
+    if (!q || score === seen) return;
+    store("owed", { ...q, n: q.n + score - seen });
+    seen = score;
+  };
   let saving = Promise.resolve();
-  const save = () => (saving = saving.then(push).catch(console.error));
+  const inTurn = (job) => (saving = saving.then(() => (navigator.locks ? navigator.locks.request("mx-score", job) : job())).catch(console.error));
+  const save = () => { owe(); return inTurn(push); };
+  // що вже є в базі; перший вхід на цьому пристрої ще й заводить чергу
+  async function pull() {
+    const id = user?.id, { data, error } = await db.from("scores").select("name,score,streak").eq("user_id", id).maybeSingle();
+    if (error || !id || user?.id !== id) { if (error) console.error(error); return null; }
+    const known = data?.score ?? 0;
+    owe();
+    let q = queue();
+    if (!q) {
+      // mx_base лишила попередня версія: ті очки вже в базі. Інакше це гість, який приніс свій прогрес
+      const old = store("base")?.id === id;
+      q = { id, n: old ? 0 : Math.max(0, score - known) };
+      localStorage.removeItem("mx_base");
+      // до 29.12.2026 очки давала лише класика, а XP ішов з усіх режимів: один раз на пристрій піднімаємо очки до XP
+      if (!store("restored")) q.n = Math.max(q.n, (store("xp") || 0) - known);
+      store("restored", 1);
+    }
+    if (q.sent) {
+      const { from, to } = q.sent;
+      // база могла обрізати завелике зростання: тоді дійшла лише частина
+      if (known !== from) q.n -= known > from && known < to ? known - from : to - from;
+      delete q.sent;
+    }
+    store("owed", q);
+    setScore(known + q.n);
+    return { id, known, data };
+  }
   async function push() {
     if (!db || !user || !nickOf()) return;
-    const id = user.id, { data, error } = await db.from("scores").select("score").eq("user_id", id).maybeSingle();
-    if (error || user?.id !== id) return error && console.error(error);
-    const known = data?.score ?? 0, base = baseOf();
-    setScore(base === null ? Math.max(score, known) : known + score - base);
-    store("base", { id, score: known });
-    const sent = await db.from("scores").upsert({ user_id: id, name: nameOf(), score, streak }).select("score").single();
-    if (sent.error) return console.error(sent.error);
-    // база могла обрізати завелике зростання: решта піде наступного разу
-    if (user?.id === id) store("base", { id, score: sent.data.score });
+    const row = await pull();
+    if (!row) return;
+    const { id, known } = row, to = score;
+    store("owed", { ...queue(), sent: { from: known, to } });
+    const { data, error } = await db.from("scores").upsert({ user_id: id, name: nameOf(), score: to, streak }).select("score").single();
+    if (error) return console.error(error); // sent лишається: наступна спроба з'ясує, чи дійшло
+    if (user?.id !== id) return;
+    owe();
+    const q = queue();
+    store("owed", { id, n: q.n - (data.score - known) });
   }
   // міні-ігри відповідають часто: зберігаємо раз на 2 секунди і коли сторінку ховають
   let later = 0;
   const flush = () => { if (!later) return; clearTimeout(later); later = 0; save(); };
-  window.saveScore = () => { later ||= setTimeout(flush, 2000); };
-  document.addEventListener("visibilitychange", () => { if (document.hidden) flush(); });
+  window.saveScore = () => { owe(); later ||= setTimeout(flush, 2000); };
+  document.addEventListener("visibilitychange", () => { if (document.hidden) { owe(); flush(); } });
+  addEventListener("pagehide", owe);
   async function load() {
-    const { data } = await db.from("scores").select("name,score,streak").eq("user_id", user.id).maybeSingle();
+    let row = null;
+    await inTurn(async () => { row = await pull(); });
+    if (!row) return;
+    const { data } = row;
     if (data) {
-      const base = baseOf();
-      setScore(base === null ? Math.max(score, data.score) : data.score + score - base);
-      store("base", { id: user.id, score: data.score });
       streak = Math.max(streak, data.streak);
       localStorage.setItem("melodix_streak", streak);
       updateStatsUI();
-    }
-    // до 29.12.2026 очки давала лише класика, а XP ішов з усіх режимів: один раз на пристрій піднімаємо очки до XP
-    if (!store("restored")) {
-      setScore(Math.max(score, store("xp") || 0));
-      store("restored", 1);
     }
     if (nickOf()) return save();
     // хто вже грав із поштою, зберігає свій нік; новий гравець вибирає сам
@@ -131,7 +162,7 @@
         if (error) return (note.textContent = en() ? "Could not delete the account." : "Не вдалося видалити акаунт.");
         await db.auth.signOut({ scope: "local" });
         localStorage.setItem("melodix_score", 0);
-        store("base", null);
+        user = null; localStorage.removeItem("mx_owed"); score = seen = 0;
         localStorage.setItem("melodix_streak", 0);
         location.reload();
       });
@@ -141,7 +172,7 @@
         await db.auth.signOut();
         // local progress belongs to the account that just left
         localStorage.setItem("melodix_score", 0);
-        store("base", null);
+        user = null; localStorage.removeItem("mx_owed"); score = seen = 0;
         localStorage.setItem("melodix_streak", 0);
         location.reload();
       }), remove, note);
