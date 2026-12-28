@@ -3,6 +3,7 @@
   const IDS = ["lite", "classic", "pop", "rock", "rap", "ua", "asia", "latin", "world"];
   const NEWS = [
     ["🆕 Нові пісні щодня", "🆕 New songs every day", "Кожен режим щодня отримує пісні з сьогоднішніх чартів.", "Every mode gets songs from today’s charts."],
+    ["🔁 Невгадані пісні", "🔁 Missed songs", "Не впізнав трек? Він чекатиме на другу спробу в «Соло».", "Missed a track? It waits for a second try in Solo."],
     ["🔑 Вхід через Google", "🔑 Google sign-in", "Збережи очки й потрап у таблицю лідерів.", "Keep your points and join the leaderboard."],
     ["📈 Чарти й TikTok", "📈 Charts and TikTok", "Топ iTunes, свіжі релізи та хіти TikTok.", "iTunes top songs, fresh releases and TikTok hits."],
     ["⚔️ Виклич друга", "⚔️ Challenge a friend", "Посилання на дуель і паті з будь-якого плейлиста.", "Duel and party links from any playlist."],
@@ -128,6 +129,7 @@
         card("📆", L("Вгадай рік", "Guess the year"), L("Коли вийшов трек?", "When was it released?"), game_(2)),
         card("🗣️", L("Вгадай мову", "Guess the language"), L("П’ять варіантів", "Five options"), leave(() => document.querySelector('.mode-btn[data-mode="guess_lang"]').click())),
         card("🎧", L("Свій плейлист", "Your playlist"), L("Посилання, файл, артисти", "Link, file, artists"), game_(4)),
+        card("🔁", L("Невгадані", "Missed songs"), window.missed.count() ? trackCount(window.missed.count()) : L("Друга спроба", "A second try"), leave(() => window.missed.open())),
         card("🏅", L("Досягнення", "Achievements"), L("Збери всі сім", "Collect all seven"), game_(5)))));
     } else {
       body.append(section(L("Гра з друзями", "Play with friends"), grid("cards4",

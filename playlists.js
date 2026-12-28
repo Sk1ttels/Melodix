@@ -74,7 +74,7 @@
   function run(id, format, count) {
     silence();
     openGame(t().modes[id]);
-    const me = game, queue = shuffle(listPool(id)), info = mk("p"), area = mk("div");
+    const me = game, queue = shuffle(listPool(id)), total = Math.min(count, queue.length), info = mk("p"), area = mk("div");
     let replay = () => {}, n = 0, points = 0;
     box.append(info, mk("button", L("▶ Грати ще раз", "▶ Play again"), "btn secondary full-width", () => replay()), area);
     async function next() {
@@ -96,13 +96,14 @@
         return (info.textContent = n ? L(`Гра закінчена. Очки: ${points}`, `Game over. Points: ${points}`) : L("Не вдалося завантажити треки", "Could not load tracks"));
       }
       n++;
-      info.textContent = L(`Трек ${n} з ${count}, очки: ${points}`, `Track ${n} of ${count}, points: ${points}`);
+      info.textContent = L(`Трек ${n} з ${total}, очки: ${points}`, `Track ${n} of ${total}, points: ${points}`);
       if (format !== "reverse") player.src = tr.previewUrl;
       replay();
       area.replaceChildren();
       const start = Date.now();
       const answer = (value) => {
         const ok = value === label(tr);
+        window.missed?.note(tr, ok);
         if (ok) points += Math.max(20, 100 - Math.floor((Date.now() - start) / 1000) * 3);
         silence();
         area.replaceChildren(mk("p", (ok ? "✅ " : "❌ ") + label(tr)), mk("button", L("Далі →", "Next →"), "btn primary full-width", next));

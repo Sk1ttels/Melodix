@@ -9,6 +9,7 @@
     openGame(t().modes[id]);
     dlg.classList.add("lite");
     const me = game, pool = listPool(id), queue = shuffle(pool);
+    const total = Math.min(count, pool.length);
     let n = 0, points = 0;
     const info = mk("div", "", "lite-top"), area = mk("div");
     box.append(info, area);
@@ -30,14 +31,15 @@
       }
       // three wrong cards, with their covers
       const wrong = [];
-      for (const other of shuffle(pool)) {
+      // у короткому списку бракує варіантів: добираємо з каталогу
+      for (const other of [...shuffle(pool), ...shuffle(tracksCatalog).slice(0, 20)]) {
         if (wrong.length === 3) break;
         if (label(other) === label(tr) || wrong.some((w) => label(w) === label(other))) continue;
         wrong.push((await resolvePreview(other)) || other);
         if (me !== game) return;
       }
       n++;
-      info.replaceChildren(mk("span", `${L("Трек", "Track")} ${n} / ${count}`), mk("b", `${points} ${L("очок", "points")}`));
+      info.replaceChildren(mk("span", `${L("Трек", "Track")} ${n} / ${total}`), mk("b", `${points} ${L("очок", "points")}`));
 
       const clock = mk("div", "", "lite-clock"), meter = Object.assign(document.createElement("progress"), { max: 20, value: 20 });
       const cards = mk("div", "", "cards");
@@ -58,6 +60,7 @@
         const ok = chosen === label(tr);
         const gain = ok ? worth() : 0;
         points += gain;
+        window.missed?.note(tr, ok);
         window.tgStars(gain);
         cards.querySelectorAll("button").forEach((b) => {
           b.disabled = true;

@@ -82,6 +82,7 @@
       const finish = (points) => {
         clearTimeout(stopTimer);
         window.tgStars(Math.ceil(points / 2));
+        window.missed?.note(tr, points > 0);
         s.results.push(points);
         s.i++;
         if (s.i === 5) window.hit?.("daily");

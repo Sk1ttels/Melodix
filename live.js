@@ -161,7 +161,7 @@
     },
   };
 
-  // чарти вантажаться одразу, TikTok трохи пізніше, щоб iTunes не отримував усе разом
+  // чарти вантажаться одразу, TikTok одразу після них
   setTimeout(() => load("chart"), 300);
-  setTimeout(() => load("tiktok"), 8000);
+  setTimeout(() => load("tiktok"), 1200);
 })();
