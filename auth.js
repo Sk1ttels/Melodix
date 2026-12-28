@@ -101,7 +101,7 @@
     if (!db) return notReady();
     if (user) {
       const note = mk("p");
-      const remove = mk("button", en() ? "Delete account" : "Видалити акаунт", "btn secondary full-width", async () => {
+      const remove = mk("button", en() ? "Delete account" : "Видалити акаунт", "btn danger full-width", async () => {
         if (!confirm(en() ? "Delete the account and results for good?" : "Видалити акаунт і результати назавжди?")) return;
         const { error } = await db.rpc("delete_me");
         if (error) return (note.textContent = en() ? "Could not delete the account." : "Не вдалося видалити акаунт.");
@@ -154,24 +154,39 @@
     const me = game, status = mk("p", "Завантаження...", "mid");
     box.append(status);
     const hidden = new Set(isOwner() ? (await db.rpc("owner_hidden")).data || [] : []);
-    const { data, error } = await db.from("scores").select("user_id,name,score").order("score", { ascending: false }).limit(20);
+    const { data, error } = await db.from("scores").select("user_id,name,score,streak").order("score", { ascending: false }).limit(20);
     if (me !== game) return;
-    status.textContent = error ? "Не вдалося завантажити таблицю" : data.length ? "" : "Поки порожньо";
-    (data || []).forEach((r, i) => {
-      const crown = owners.has(r.user_id);
-      const line = mk("p", `${["🥇", "🥈", "🥉"][i] || i + 1 + "."} ${crown ? "👑 " : ""}${r.name}: ${r.score}${r.user_id === user?.id ? (en() ? " (you)" : " (ти)") : ""}`, crown ? "owner" : "");
+    if (error || !data.length) return (status.textContent = error ? "Не вдалося завантажити таблицю" : "Поки порожньо");
+    const board = mk("ol", "", "board");
+    const number = (n) => n.toLocaleString(en() ? "en" : "uk");
+    const row = (r, place) => {
+      const crown = owners.has(r.user_id), mine = r.user_id === user?.id;
+      const line = mk("li", "", (crown ? "owner " : "") + (mine ? "mine" : ""));
+      line.append(mk("span", ["🥇", "🥈", "🥉"][place - 1] || String(place), "place"), mk("span", `${crown ? "👑 " : ""}${r.name}${mine ? (en() ? " (you)" : " (ти)") : ""}`, "who"));
+      if (r.streak > 1) line.append(mk("small", `🔥 ${r.streak}`));
+      line.append(mk("b", number(r.score)));
       if (isOwner() && !crown) {
         const off = hidden.has(r.user_id);
-        line.style.opacity = off ? 0.5 : 1;
-        line.append(" ", mk("button", off ? (en() ? "Show" : "Показати") : (en() ? "Hide" : "Сховати"), "chip", async (e) => {
+        line.classList.toggle("off", off);
+        line.append(mk("button", off ? (en() ? "Show" : "Показати") : (en() ? "Hide" : "Сховати"), "chip", async (e) => {
           e.target.disabled = true;
           const { error } = await db.rpc("owner_hide", { target: r.user_id, hide: !off });
           if (error) return (e.target.textContent = en() ? "Error" : "Помилка");
           if (me === game) leaders();
         }));
       }
-      box.append(line);
-    });
+      return line;
+    };
+    status.remove();
+    board.append(...data.map((r, i) => row(r, i + 1)));
+    box.append(board);
+    if (!user) return box.append(mk("button", en() ? "Sign in to join the leaderboard" : "Увійти й потрапити в таблицю", "btn primary full-width", account));
+    if (data.some((r) => r.user_id === user.id)) return;
+    // гравець поза першою двадцяткою теж бачить своє місце
+    const { data: own } = await db.from("scores").select("user_id,name,score,streak").eq("user_id", user.id).maybeSingle();
+    if (!own || me !== game) return;
+    const { count } = await db.from("scores").select("user_id", { count: "exact", head: true }).gt("score", own.score);
+    if (me === game && count != null) board.append(mk("li", "···", "gap"), row(own, Math.max(count + 1, data.length + 1)));
   }
 
   if (!db) return;

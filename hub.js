@@ -2,7 +2,9 @@
   const L = (uk, en) => (uiLang === "en" ? en : uk);
   const IDS = ["lite", "classic", "pop", "rock", "rap", "ua", "asia", "latin", "world"];
   const NEWS = [
-    ["📈 Чарти й TikTok", "📈 Charts and TikTok", "Топ iTunes, свіжі релізи та хіти TikTok 2026.", "iTunes top songs, fresh releases and TikTok hits of 2026."],
+    ["🆕 Нові пісні щодня", "🆕 New songs every day", "Кожен режим щодня отримує пісні з сьогоднішніх чартів.", "Every mode gets songs from today’s charts."],
+    ["🔑 Вхід через Google", "🔑 Google sign-in", "Збережи очки й потрап у таблицю лідерів.", "Keep your points and join the leaderboard."],
+    ["📈 Чарти й TikTok", "📈 Charts and TikTok", "Топ iTunes, свіжі релізи та хіти TikTok.", "iTunes top songs, fresh releases and TikTok hits."],
     ["⚔️ Виклич друга", "⚔️ Challenge a friend", "Посилання на дуель і паті з будь-якого плейлиста.", "Duel and party links from any playlist."],
     ["🎄 Зимовий Melodix", "🎄 Winter Melodix", "Нова головна, сніг і таблиця рекордів.", "New home screen, snow and records."],
     ["✨ Режим Лайт", "✨ Lite mode", "20 секунд і чотири картки з обкладинками.", "20 seconds and four cover cards."],

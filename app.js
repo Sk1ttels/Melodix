@@ -165,6 +165,15 @@ function dailyOrder(list, salt) {
     .sort((a, b) => a[0] - b[0] || (a[1] < b[1] ? -1 : 1)).map((x) => x[2]);
 }
 
+// Позначки 0.5…15 с однакової ширини, тому й шкала рахує кожен відрізок окремо
+function timelinePercent(sec) {
+  const n = ATTEMPT_DURATIONS.length;
+  const i = ATTEMPT_DURATIONS.findIndex((d) => sec <= d);
+  if (i < 0) return 100;
+  const from = ATTEMPT_DURATIONS[i - 1] || 0;
+  return ((i + (sec - from) / (ATTEMPT_DURATIONS[i] - from)) / n) * 100;
+}
+
 function getDailySaveKey() {
   return `melodix_daily_${getTodayKey()}_${currentMode}`;
 }
@@ -424,7 +433,7 @@ playBtn.addEventListener("click", () => {
     const tick = () => {
       if (!isPlaying) return;
       const elapsed = (performance.now() - playStartTime) / 1000;
-      timelineProgress.style.width = `${Math.min((elapsed / MAX_DURATION) * 100, 100)}%`;
+      timelineProgress.style.width = `${timelinePercent(elapsed)}%`;
       if (elapsed < limitSec) {
         progressRaf = requestAnimationFrame(tick);
       }
@@ -452,7 +461,7 @@ function stopAudio() {
 
 function updateTimelineUI() {
   const limitSec = ATTEMPT_DURATIONS[attemptIndex] || MAX_DURATION;
-  timelineAllowed.style.width = `${(limitSec / MAX_DURATION) * 100}%`;
+  timelineAllowed.style.width = `${timelinePercent(limitSec)}%`;
   attemptLabel.textContent = `${t().attempt} ${Math.min(attemptIndex + 1, 6)} / 6`;
 }
 
