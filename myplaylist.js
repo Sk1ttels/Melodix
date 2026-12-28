@@ -69,6 +69,7 @@
     }
     return found;
   }
+  window.songsByArtist = fromArtists;
 
   function menu() {
     openGame(L("Свій плейлист", "Your playlist"));
