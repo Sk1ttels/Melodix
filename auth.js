@@ -109,6 +109,11 @@
       localStorage.setItem("melodix_streak", streak);
       updateStatsUI();
     }
+    // до 29.12.2026 очки давала лише класика, а XP ішов з усіх режимів: один раз на пристрій піднімаємо очки до XP
+    if (!store("restored")) {
+      setScore(Math.max(score, store("xp") || 0));
+      store("restored", 1);
+    }
     if (nickOf()) return save();
     // хто вже грав із поштою, зберігає свій нік; новий гравець вибирає сам
     if (data?.name) await setNick(data.name);
