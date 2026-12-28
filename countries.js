@@ -112,11 +112,11 @@
       const id = `${kind}_${cc}`, me = game;
       const loading = L("Завантажую пісні...", "Loading songs...");
       const progress = (a, b) => { if (me === game) status.textContent = `${loading} ${a}/${b}`; };
-      if (!pools[id]) {
+      if (!pools[id] || window.live.day(pools[id].at) !== window.live.day()) {
         status.textContent = loading;
-        // cached for a day so the chart stays fresh and iTunes is not asked again
+        // cached until midnight so the songs are new every day and iTunes is not asked again
         const key = "c2_" + id, saved = store(key);
-        let found = saved && Date.now() - saved.at < 864e5 ? saved : null;
+        let found = saved && window.live.day(saved.at) === window.live.day() ? saved : null;
         if (!found) {
           try {
             let tracks = kind === "cc" ? await fromArtists(cc, progress) : await fromChart(cc), mixed = false;

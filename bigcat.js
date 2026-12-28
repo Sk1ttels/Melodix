@@ -41,6 +41,7 @@
     if (saved) {
       const have = new Set(cache.rows.map((r) => r[0]));
       saved.rows.filter((r) => !have.has(r[0])).forEach((r) => { cache.rows.push(r); add(r); });
+      cache.at = { ...saved.at, ...cache.at };
       saved.done.forEach((n) => { if (!cache.done.includes(n)) cache.done.push(n); });
     }
     setTimeout(next, 3000);
@@ -62,27 +63,37 @@
     return playType === "daily" ? all.filter((x) => !String(x.id).startsWith("bg_")) : all;
   };
 
+  window.artistNames = NAMES;
   window.listPool = (id) => {
     const keep = playType;
     playType = "endless";
     try { return getPoolByMode(id); } finally { playType = keep; }
   };
 
+  // коли всі артисти завантажені, щодня перевіряємо 60 найдавніших на нові релізи
+  const PER_DAY = 60;
+  function stale() {
+    const today = window.live.day(), at = (cache.at ||= {});
+    if (queue.filter(([, name]) => at[name] && window.live.day(at[name]) === today).length >= PER_DAY) return;
+    return queue.filter(([, name]) => !at[name] || window.live.day(at[name]) !== today).sort((a, b) => (at[a[1]] || 0) - (at[b[1]] || 0))[0];
+  }
   async function next() {
-    const item = queue.find(([, name]) => !cache.done.includes(name));
-    if (!item) return;
+    const item = queue.find(([, name]) => !cache.done.includes(name)) || stale();
+    if (!item) return setTimeout(next, 36e5); // вкладка може бути відкрита й завтра
     const [cat, name] = item;
     const url = `https://itunes.apple.com/search?term=${encodeURIComponent(name)}&entity=song&attribute=artistTerm&limit=100`;
     const data = await fetch(url).then((r) => (r.ok ? r.json() : Promise.reject())).catch(() => jsonp(url)).catch(() => null);
     if (!data) return setTimeout(next, 30000); // iTunes asks to slow down
+    const have = new Set(cache.rows.map((r) => r[0]));
     (data.results || [])
-      .filter((x) => x.previewUrl && window.sameArtist(x.artistName, name) && !/karaoke|remix|live|instrumental|sped up|slowed/i.test(x.trackName))
+      .filter((x) => x.previewUrl && !have.has(x.trackId) && window.sameArtist(x.artistName, name) && !/karaoke|remix|live|instrumental|sped up|slowed/i.test(x.trackName))
       .forEach((x) => {
         const row = [x.trackId, x.artistName, x.trackName, x.previewUrl, (x.artworkUrl100 || "").replace("100x100", "400x400"), (x.releaseDate || "").slice(0, 4), x.primaryGenreName, cat];
         cache.rows.push(row);
         add(row);
       });
-    cache.done.push(name);
+    if (!cache.done.includes(name)) cache.done.push(name);
+    (cache.at ||= {})[name] = Date.now();
     save();
     setTimeout(next, 4000);
   }

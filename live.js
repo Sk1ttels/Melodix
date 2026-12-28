@@ -2,7 +2,8 @@
 (() => {
   const L = (uk, en) => (uiLang === "en" ? en : uk);
 
-  // TikTok не віддає свій чарт стороннім сайтам, тому це офіційний список «The Year on TikTok 2026»
+  // TikTok не віддає свій чарт стороннім сайтам, тому хіти беремо з плейлиста «TikTok Hits World»,
+  // який ведуть редактори Deezer. Якщо він недоступний, грає цей запасний офіційний список «The Year on TikTok 2026»
   // (newsroom.tiktok.com, 4 грудня 2026). Нові пісні можна дописувати так само: "Виконавець - Назва".
   const TIKTOK = [
     "Ariana Grande - hate that i made you love me",
@@ -24,10 +25,11 @@
   const INFO = {
     chart: { kind: "charts", uk: "📈 У чартах", en: "📈 Charts", duk: "Топ iTunes зараз", den: "iTunes top songs now" },
     new: { kind: "charts", uk: "🆕 Новинки", en: "🆕 New", duk: "Свіжі релізи з чартів", den: "Fresh releases from the charts" },
-    tiktok: { kind: "tiktok", uk: "🎵 TikTok", en: "🎵 TikTok", duk: "Хіти TikTok 2026", den: "TikTok hits of 2026" },
+    tiktok: { kind: "tiktok", uk: "🎵 TikTok", en: "🎵 TikTok", duk: "Хіти TikTok зараз", den: "TikTok hits now" },
   };
-  const TTL = { charts: 12 * 36e5, tiktok: 7 * 864e5 };
-  const version = { charts: STORES.join(), tiktok: TIKTOK.join() };
+  const TIKTOK_PLAYLIST = 4403076402;
+  const day = (at = Date.now()) => new Date(at).toLocaleDateString("sv");
+  const version = { charts: STORES.join(), tiktok: "dz" + TIKTOK_PLAYLIST };
   const pools = {}, loading = {};
 
   const clean = (s) => s.toLowerCase().normalize("NFD").replace(/[^\p{L}\p{N}]/gu, "");
@@ -49,11 +51,28 @@
       (e["im:image"]?.at(-1)?.label || "").replace(/\d+x\d+bb/, "400x400bb"), (e["im:releaseDate"]?.label || "").slice(0, 10), e.category?.attributes?.label);
   };
 
-  async function charts() {
-    const feeds = await Promise.all(STORES.map(async (cc) => {
-      const data = await get(`https://itunes.apple.com/${cc}/rss/topsongs/limit=100/json`);
-      return [data?.feed?.entry || []].flat().map(fromFeed).filter((x) => x && !junk.test(`${x.title} ${x.artist}`));
+  const feed = async (path) => {
+    const data = await get(`https://itunes.apple.com/${path}/json`);
+    return [data?.feed?.entry || []].flat().map(fromFeed).filter((x) => x && !junk.test(`${x.title} ${x.artist}`));
+  };
+  // прев'ю Deezer швидко застарівають, тому пісню шукає resolvePreview, коли до неї дійде черга
+  const deezer = async (id) => {
+    const data = await jsonp(`https://api.deezer.com/playlist/${id}/tracks?limit=100`, "output=jsonp&callback").catch(() => null);
+    return dedupe((data?.data || []).filter((x) => !junk.test(`${x.title} ${x.artist.name}`)).map((x) => {
+      const title = (x.title_short || x.title).trim();
+      return { ...track("dz_" + x.id, x.artist.name, title, "", x.album?.cover_big || "", "", ""), query: `${x.artist.name} ${title}` };
     }));
+  };
+
+  // найпопулярніші пісні одного артиста
+  const artist = async (name) => {
+    const data = await get(`https://itunes.apple.com/search?term=${encodeURIComponent(name)}&entity=song&attribute=artistTerm&limit=40`);
+    return dedupe((data?.results || []).filter((x) => x.previewUrl && window.sameArtist(x.artistName, name) && !junk.test(`${x.trackName} ${x.artistName} ${x.collectionName}`))
+      .map((x) => track("ar_" + x.trackId, x.artistName, x.trackName, x.previewUrl, (x.artworkUrl100 || "").replace("100x100", "400x400"), (x.releaseDate || "").slice(0, 10), x.primaryGenreName))).slice(0, 15);
+  };
+
+  async function charts() {
+    const feeds = await Promise.all(STORES.map((cc) => feed(`${cc}/rss/topsongs/limit=100`)));
     // перші місця всіх країн ідуть першими
     const mixed = (list, depth) => dedupe(Array.from({ length: depth }, (_, i) => list.map((feed) => feed[i])).flat().filter(Boolean));
     const all = mixed(feeds, 100);
@@ -66,6 +85,8 @@
   }
 
   async function tiktok(progress) {
+    const hits = await deezer(TIKTOK_PLAYLIST);
+    if (hits.length >= 4) return { tiktok: hits };
     const found = [];
     for (const [i, line] of TIKTOK.entries()) {
       progress?.(i + 1, TIKTOK.length);
@@ -83,7 +104,7 @@
     const { kind } = INFO[id];
     return (loading[kind] ||= (async () => {
       const key = "live_" + kind, saved = store(key), usable = saved?.v === version[kind];
-      let data = usable && Date.now() - saved.at < TTL[kind] ? saved.data : null;
+      let data = usable && day(saved.at) === day() ? saved.data : null;
       if (!data) {
         data = await (kind === "charts" ? charts() : tiktok(progress));
         if (data) try { store(key, { at: Date.now(), v: version[kind], data }); } catch (_) {}
@@ -121,6 +142,13 @@
     text,
     count,
     refresh,
+    day,
+    feed,
+    deezer,
+    artist,
+    dedupe,
+    // настав новий день: завантажуємо чарти ще раз
+    renew() { loading.charts = loading.tiktok = null; load("chart"); load("tiktok"); },
     async wait(id, then) {
       openGame(t().modes[id]);
       const status = mk("p", L("Завантажую свіжі пісні...", "Loading fresh songs..."));
