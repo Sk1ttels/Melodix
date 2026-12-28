@@ -43,3 +43,7 @@ textarea.field{font:inherit;resize:vertical}.screen-body h3{margin:18px 0 8px}
 .vinyl .play-btn{padding:0;font-size:0}
 .play-btn::before{content:"";position:absolute;inset:0;margin:auto;width:30px;height:34px;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%);transform:translateX(5px)}
 .playing .play-btn::before{width:26px;height:26px;clip-path:none;border-radius:4px;transform:none}
+
+/* Вхід через Google */
+.btn.google { display: flex; align-items: center; justify-content: center; gap: 10px; background: #fff; color: #1f1f1f; border: 1px solid #747775; }
+dialog p.or { text-align: center; opacity: .7; }

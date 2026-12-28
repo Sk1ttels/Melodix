@@ -155,6 +155,16 @@ function hashString(str) {
   return h >>> 0;
 }
 
+// Щоденні треки без повторів: сталий порядок пісень, щодня беремо наступні, доки не зіграють усі.
+// До цієї дати діє старий вибір, щоб не змінювати вже розпочаті ігри та архів
+const NO_REPEAT_FROM = "2026-12-30";
+const dayNumber = (date) => Math.floor(Date.parse(date) / 864e5);
+function dailyOrder(list, salt) {
+  const rows = new Map(list.map((x) => [`${x.artist}|${x.title}`.toLowerCase(), x]));
+  return [...rows].map(([key, x]) => [hashString(`${key}|${salt}`), key, x])
+    .sort((a, b) => a[0] - b[0] || (a[1] < b[1] ? -1 : 1)).map((x) => x[2]);
+}
+
 function getDailySaveKey() {
   return `melodix_daily_${getTodayKey()}_${currentMode}`;
 }
@@ -235,42 +245,50 @@ function jsonp(url, callbackParam = "callback", timeoutMs = 6000) {
   });
 }
 
+// з кількох результатів беремо оригінал того самого артиста, а не концертну версію, ремікс чи караоке
+const OTHER_VERSION = /\b(live|remix|karaoke|instrumental|acoustic|cover|remake|tribute|sped up|slowed|demo|edit|mixed)\b/i;
+function bestMatch(results, seed) {
+  const clean = (s) => (s || "").toLowerCase().normalize("NFD").replace(/[^\p{L}\p{N}]/gu, "");
+  const list = (results || []).filter((x) => x.previewUrl), title = clean(seed.title);
+  const same = (a, b) => a && b && (a.includes(b) || b.includes(a));
+  // iTunes часто пише українських артистів латиницею: тоді довіряємо артисту з першого результату
+  const wanted = clean(seed.artist);
+  const artist = list.some((x) => same(clean(x.artistName), wanted)) ? wanted : clean(list[0]?.artistName);
+  const points = (x) => {
+    const a = clean(x.artistName), name = clean(x.trackName), base = clean((x.trackName || "").replace(/\s*[([].*$/, ""));
+    return (same(a, artist) ? 4 : 0) + (name === title || base === title ? 3 : title && name.includes(title) ? 1 : 0) -
+      (OTHER_VERSION.test(`${x.trackName} ${x.collectionName}`) && !OTHER_VERSION.test(seed.title) ? 2 : 0);
+  };
+  // за однакових балів лишається порядок iTunes
+  return list.map((x) => [points(x), x]).sort((x, y) => y[0] - x[0])[0]?.[1];
+}
+
 async function resolvePreview(seed) {
   if (seed.previewUrl) return seed;
   const query = seed.query || `${seed.artist} ${seed.title}`;
   const encoded = encodeURIComponent(query);
+  const url = `https://itunes.apple.com/search?term=${encoded}&entity=song&limit=25`;
+  const found = (data) => {
+    const item = bestMatch(data?.results, seed);
+    return item && {
+      ...seed,
+      title: item.trackName || seed.title,
+      artist: item.artistName || seed.artist,
+      previewUrl: item.previewUrl,
+      cover: (item.artworkUrl100 || "").replace("100x100", "400x400"),
+      year: (item.releaseDate || "").slice(0, 4) || seed.year || "—"
+    };
+  };
 
   try {
-    const res = await fetch(`https://itunes.apple.com/search?term=${encoded}&entity=song&limit=1`);
-    if (res.ok) {
-      const data = await res.json();
-      const item = data?.results?.[0];
-      if (item?.previewUrl) {
-        return {
-          ...seed,
-          title: item.trackName || seed.title,
-          artist: item.artistName || seed.artist,
-          previewUrl: item.previewUrl,
-          cover: (item.artworkUrl100 || "").replace("100x100", "400x400"),
-          year: (item.releaseDate || "").slice(0, 4) || seed.year || "—"
-        };
-      }
-    }
+    const res = await fetch(url);
+    const track = res.ok && found(await res.json());
+    if (track) return track;
   } catch (_) {}
 
   try {
-    const data = await jsonp(`https://itunes.apple.com/search?term=${encoded}&entity=song&limit=1`);
-    const item = data?.results?.[0];
-    if (item?.previewUrl) {
-      return {
-        ...seed,
-        title: item.trackName || seed.title,
-        artist: item.artistName || seed.artist,
-        previewUrl: item.previewUrl,
-        cover: (item.artworkUrl100 || "").replace("100x100", "400x400"),
-        year: (item.releaseDate || "").slice(0, 4) || seed.year || "—"
-      };
-    }
+    const track = found(await jsonp(url));
+    if (track) return track;
   } catch (_) {}
 
   try {
@@ -348,8 +366,14 @@ async function loadNewRound() {
   const pool = getPoolByMode(currentMode);
   let chosen;
   if (playType === "daily") {
-    const idx = hashString(`${getTodayKey()}_${currentMode}`) % pool.length;
-    chosen = pool[idx];
+    const date = getTodayKey();
+    if (date < NO_REPEAT_FROM) {
+      const old = pool.filter((x) => !x.added);
+      chosen = old[hashString(`${date}_${currentMode}`) % old.length];
+    } else {
+      const order = dailyOrder(pool, currentMode);
+      chosen = order[dayNumber(date) % order.length];
+    }
   } else {
     const candidates = pool.filter((tr) => tr.id !== lastTrackId);
     const list = candidates.length ? candidates : pool;

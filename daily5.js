@@ -9,8 +9,15 @@
 
   // the same five tracks for everyone on a given date
   function todays() {
+    if (today() >= NO_REPEAT_FROM) {
+      const order = dailyOrder(FALLBACK_TRACKS.filter((x) => !String(x.id).startsWith("bg_")), "five");
+      const n = order.length, from = (dayNumber(today()) * 5) % n;
+      const ring = [...order.slice(from), ...order.slice(0, from)], half = Math.floor(n / 2);
+      // запасні пісні беремо з середини черги, щоб не видати завтрашні
+      return [...ring.slice(0, 5), ...ring.slice(half), ...ring.slice(5, half)];
+    }
     let seed = [...today()].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 2147483647, 7);
-    const list = FALLBACK_TRACKS.filter((x) => !String(x.id).startsWith("bg_"));
+    const list = FALLBACK_TRACKS.filter((x) => !x.added && !String(x.id).startsWith("bg_"));
     for (let i = list.length - 1; i > 0; i--) {
       seed = (seed * 48271) % 2147483647;
       const j = seed % (i + 1);

@@ -4,15 +4,50 @@
   const login = mk("button", "👤 Увійти", "stats", account);
   document.querySelector(".header-right").prepend(mk("button", "🏆 Лідери", "stats", leaders), login);
   const notReady = () => box.append(mk("p", "Акаунти ще не налаштовані: заповни config.js.", "mid"));
-  const nameOf = () => user.user_metadata?.name || "Гравець";
+  const viaGoogle = () => (user.app_metadata?.providers || [user.app_metadata?.provider]).includes("google");
+  // Google передає справжнє ім'я, а таблицю лідерів бачать усі, тому без вибраного ніка його не показуємо
+  const nickOf = () => user.user_metadata?.nick || (viaGoogle() ? "" : user.user_metadata?.name) || "";
+  const nameOf = () => nickOf() || "Гравець";
+  const en = () => uiLang === "en";
+
+  // кнопка з'являється сама, щойно Google увімкнено в Supabase (Authentication → Sign In / Providers).
+  // У Telegram її немає: Google не дозволяє вхід у вбудованих браузерах
+  let google = null;
+  const googleReady = () => (google ||= window.inTelegram ? Promise.resolve(false) :
+    fetch(SUPABASE_URL + "/auth/v1/settings", { headers: { apikey: SUPABASE_KEY } }).then((r) => r.json()).then((s) => !!s.external?.google)
+      .catch(() => { google = null; return false; }));
+
+  const showName = () => (login.textContent = user ? "👤 " + nameOf() : "👤 Увійти");
+  async function setNick(nick) {
+    const { data, error } = await db.auth.updateUser({ data: { nick } });
+    if (error) return error;
+    user = data.user;
+    showName();
+    await save();
+  }
+  function askNick() {
+    openGame(en() ? "Choose a nickname" : "Вибери нік");
+    const field = Object.assign(mk("input", "", "field"), { type: "text", maxLength: 20, value: nickOf(), placeholder: en() ? "Nickname" : "Нік" });
+    const status = mk("p");
+    box.append(mk("p", en() ? "Everyone sees it on the leaderboard." : "Його бачитимуть усі в таблиці лідерів."), field,
+      mk("button", en() ? "Save" : "Зберегти", "btn primary full-width", async () => {
+        const nick = field.value.trim();
+        if (nick.length < 2) return (status.textContent = "Введи нік від 2 символів");
+        status.textContent = "Зачекай...";
+        const me = game, error = await setNick(nick);
+        if (me !== game) return;
+        if (error) return (status.textContent = error.message);
+        dlg.close();
+      }), status);
+  }
 
   async function save() {
-    if (!db || !user) return;
+    if (!db || !user || !nickOf()) return;
     const { error } = await db.from("scores").upsert({ user_id: user.id, name: nameOf(), score, streak });
     if (error) console.error(error);
   }
   async function load() {
-    const { data } = await db.from("scores").select("score,streak").eq("user_id", user.id).maybeSingle();
+    const { data } = await db.from("scores").select("name,score,streak").eq("user_id", user.id).maybeSingle();
     if (data) {
       score = Math.max(score, data.score);
       streak = Math.max(streak, data.streak);
@@ -20,14 +55,16 @@
       localStorage.setItem("melodix_streak", streak);
       updateStatsUI();
     }
-    await save();
+    if (nickOf()) return save();
+    // хто вже грав із поштою, зберігає свій нік; новий гравець вибирає сам
+    if (data?.name) await setNick(data.name);
+    else askNick();
   }
 
   function account() {
     openGame(user ? nameOf() : "Акаунт");
     if (!db) return notReady();
     if (user) {
-      const en = () => uiLang === "en";
       const note = mk("p");
       const remove = mk("button", en() ? "Delete account" : "Видалити акаунт", "btn secondary full-width", async () => {
         if (!confirm(en() ? "Delete the account and results for good?" : "Видалити акаунт і результати назавжди?")) return;
@@ -38,7 +75,7 @@
         localStorage.setItem("melodix_streak", 0);
         location.reload();
       });
-      box.append(mk("p", `Очки: ${score}`, "mid"), mk("button", "Вийти", "btn secondary full-width", async () => {
+      box.append(mk("p", `Очки: ${score}`, "mid"), mk("button", en() ? "Change nickname" : "Змінити нік", "btn secondary full-width", askNick), mk("button", "Вийти", "btn secondary full-width", async () => {
         await save();
         await db.auth.signOut();
         // local progress belongs to the account that just left
@@ -62,6 +99,17 @@
       dlg.close();
     };
     box.append(name, email, pass, mk("button", "Увійти", "btn primary full-width", () => submit(false)), mk("button", "Зареєструватися", "btn secondary full-width", () => submit(true)), status);
+    const me = game;
+    googleReady().then((ok) => {
+      if (!ok || me !== game) return;
+      const button = mk("button", en() ? "Continue with Google" : "Увійти через Google", "btn google full-width", async () => {
+        status.textContent = "Зачекай...";
+        const { error } = await db.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + location.pathname } });
+        if (error) status.textContent = error.message;
+      });
+      button.insertAdjacentHTML("afterbegin", '<svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>');
+      box.querySelector("h2").after(button, mk("p", en() ? "or with email" : "або з поштою", "or"));
+    });
   }
 
   async function leaders() {
@@ -79,9 +127,15 @@
   db.auth.onAuthStateChange((_, session) => {
     const changed = session?.user.id !== user?.id;
     user = session?.user || null;
-    login.textContent = user ? "👤 " + nameOf() : "👤 Увійти";
+    showName();
     if (user && changed) setTimeout(load, 0);
   });
+  // Google міг повернути відмову замість входу
+  const back = new URLSearchParams(location.hash.slice(1) || location.search);
+  if (back.get("error_description")) {
+    history.replaceState(null, "", location.pathname);
+    setTimeout(() => { openGame("Акаунт"); box.append(mk("p", en() ? "Google sign-in did not finish. Try again." : "Вхід через Google не завершився. Спробуй ще раз.")); }, 500);
+  }
   const finish = finishRound;
   finishRound = (won) => { const fresh = !roundFinished; finish(won); if (fresh) save(); };
 })();
