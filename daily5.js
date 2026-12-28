@@ -44,6 +44,21 @@
       rows.replaceChildren(...TIMES.map((_, k) => mk("li", s.tries[k] ?? "", k === s.tries.length ? "now" : "")));
     };
 
+    // пісні дня після фінішу: обкладинка, бали та посилання, щоб дослухати
+    const recap = () => {
+      const list = mk("ol", "", "board recap");
+      (s.songs || []).forEach((x, k) => {
+        if (!x) return;
+        const line = mk("li"), cover = mk("i", x.cover ? "" : "♪"), who = mk("span", "", "who");
+        if (x.cover) cover.style.backgroundImage = `url("${x.cover}")`;
+        who.append(mk("b", x.title), mk("small", x.artist));
+        const link = Object.assign(mk("a", "▶ YouTube", "chip"), { href: "https://www.youtube.com/results?search_query=" + encodeURIComponent(`${x.artist} ${x.title}`), target: "_blank", rel: "noopener" });
+        line.append(cover, who, mk("b", s.results[k] ? `+${s.results[k]}` : "❌"), link);
+        list.append(line);
+      });
+      return list;
+    };
+
     async function round() {
       clearTimeout(stopTimer);
       player.pause();
@@ -51,7 +66,7 @@
       if (s.i >= 5) {
         rows.hidden = true;
         const squares = s.results.map((p) => (p ? "🟩" : "🟥")).join("");
-        return panel.replaceChildren(mk("h2", L(`Підсумок: ${total()} з 30`, `Score: ${total()} of 30`)), mk("p", squares), mk("p", s.date === real() ? L("Нові треки завтра.", "New tracks tomorrow.") : L("Обери інший день на головній.", "Pick another day on the home screen.")),
+        return panel.replaceChildren(mk("h2", L(`Підсумок: ${total()} з 30`, `Score: ${total()} of 30`)), mk("p", squares), recap(), mk("p", s.date === real() ? L("Нові треки завтра.", "New tracks tomorrow.") : L("Обери інший день на головній.", "Pick another day on the home screen.")),
           window.linkTools.result(`Melodix ${s.date}: ${total()}/30 ${squares}`));
       }
       panel.replaceChildren(mk("p", L("Завантаження...", "Loading...")));
@@ -62,6 +77,7 @@
       }
       if (!tr) return panel.replaceChildren(mk("p", L("Не вдалося завантажити трек", "Could not load the track")));
       player.src = tr.previewUrl;
+      if (s.i < 4) resolvePreview(list[s.i + 1]).catch(() => {}); // наступна пісня вже чекатиме
 
       const bar = mk("div", "", "segments"), time = mk("p", "", "time");
       TIMES.forEach((sec, k) => {
@@ -83,6 +99,7 @@
         clearTimeout(stopTimer);
         window.tgStars(Math.ceil(points / 2));
         window.missed?.note(tr, points > 0);
+        (s.songs ||= [])[s.i] = { artist: tr.artist, title: tr.title, cover: tr.cover || "" };
         s.results.push(points);
         s.i++;
         if (s.i === 5) window.hit?.("daily");

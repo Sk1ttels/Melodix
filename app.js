@@ -272,8 +272,21 @@ function bestMatch(results, seed) {
   return list.map((x) => [points(x), x]).sort((x, y) => y[0] - x[0])[0]?.[1];
 }
 
-async function resolvePreview(seed) {
-  if (seed.previewUrl) return seed;
+// Та сама пісня не шукається двічі, а наступну можна підготувати наперед
+const previews = new Map();
+function resolvePreview(seed) {
+  if (seed.previewUrl) return Promise.resolve(seed);
+  const key = `${seed.artist}|${seed.title}`;
+  if (!previews.has(key)) {
+    const job = findPreview(seed);
+    previews.set(key, job);
+    // невдачі й посилання Deezer (вони застарівають) не запам'ятовуємо
+    job.then((x) => { if (!/apple\.com/.test(x?.previewUrl || "")) previews.delete(key); }, () => previews.delete(key));
+  }
+  return previews.get(key).then((x) => x && { ...seed, title: x.title, artist: x.artist, previewUrl: x.previewUrl, cover: x.cover, year: x.year });
+}
+
+async function findPreview(seed) {
   const query = seed.query || `${seed.artist} ${seed.title}`;
   const encoded = encodeURIComponent(query);
   const url = `https://itunes.apple.com/search?term=${encoded}&entity=song&limit=25`;
@@ -290,7 +303,8 @@ async function resolvePreview(seed) {
   };
 
   try {
-    const res = await fetch(url);
+    // якщо iTunes мовчить 5 секунд, пробуємо інший шлях
+    const res = await fetch(url, { signal: AbortSignal.timeout?.(5000) });
     const track = res.ok && found(await res.json());
     if (track) return track;
   } catch (_) {}

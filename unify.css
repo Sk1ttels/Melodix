@@ -72,3 +72,10 @@ dialog p.owner { color: #ffc93c; font-weight: 700; }
 /* Рівень: смуга під текстом, а не крізь нього */
 html .app > .hud { align-items: center; background: linear-gradient(var(--sun), var(--sun)) 0 100% / var(--fill) 4px no-repeat, var(--card); overflow: hidden; }
 html .app .timeline { background: color-mix(in srgb, var(--line) 45%, transparent); }
+
+/* Пісні дня в підсумку */
+.recap i { flex: none; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 10px; background: var(--line) center / cover; font-style: normal; }
+.recap .who b, .recap .who small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.recap li { padding: 10px 12px; }
+.recap a.chip { flex: none; text-decoration: none; }
+@media (max-width: 480px) { .recap li { gap: 8px; } }
